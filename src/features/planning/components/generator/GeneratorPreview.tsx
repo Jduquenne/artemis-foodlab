@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { AlertTriangle } from "lucide-react";
-import { AdvancedSettings, GeneratedMeal, GeneratedSlotType, PeriodDay, RuleCheck } from "../../../../core/domain/menuGenerator";
+import { AdvancedSettings, GeneratedMeal, GeneratedSlotType, PeriodDay, RelaxedFilter, RuleCheck } from "../../../../core/domain/menuGenerator";
 import { generatedRecipeCode } from "../../../../core/logic/menuGenerator/generatedMealLogic";
 import { dayKcalSummary, mealsByKey, previewWeeks } from "../../../../core/logic/menuGenerator/menuPreviewLogic";
 import { useActiveProfile } from "../../../../shared/hooks/useActiveProfile";
@@ -22,9 +22,10 @@ export interface GeneratorPreviewProps {
   advanced: AdvancedSettings;
   onToggleLock: (key: string) => void;
   onRegenerate: (key: string) => void;
+  onRelax: (key: string, filter: RelaxedFilter) => void;
 }
 
-export const GeneratorPreview = ({ days, slots, meals, existing, warnings, checks, runId, advanced, onToggleLock, onRegenerate }: GeneratorPreviewProps) => {
+export const GeneratorPreview = ({ days, slots, meals, existing, warnings, checks, runId, advanced, onToggleLock, onRegenerate, onRelax }: GeneratorPreviewProps) => {
   const recipes = useRecipesSnapshot();
   const { macros } = useRecipeMetricsSnapshot();
   const kcalTarget = useActiveProfile()?.kcalTarget ?? null;
@@ -84,6 +85,7 @@ export const GeneratorPreview = ({ days, slots, meals, existing, warnings, check
           meal={selected}
           recipeName={recipeNameOf(selected ? generatedRecipeCode(selected) : null)}
           dessertNames={(selected?.dessertCodes ?? []).map((code) => recipeNameOf(code) ?? code)}
+          onRelax={onRelax}
         />
       </div>
     </div>

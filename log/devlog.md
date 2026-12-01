@@ -16,6 +16,13 @@ Entries before 2026-10-07 were migrated from the former agent memory and `CLAUDE
 
 ---
 
+## 2026-12-01 — Generator rework, lot 2: why a meal is empty, relax one meal (D-056, #102, v6.174.0)
+- Done: empty meal diagnosis (`emptyMealLogic.ts`): every filter of the meal with an id (settings, strict habits, quota caps, advanced strict settings, rejected), « removes » / « unlocks if relaxed alone » counted from all dishes of the meal type; one warning line per empty meal (« il suffit d'assouplir « X » (N recettes) » or « ces règles se contredisent : … »); detail view with every cause and « Assouplir pour ce repas » (`relaxMeal`: only that meal recomputed, rule softened for it, reason « Assoupli pour ce repas », kept until « Régénérer »). Former empty-meal warnings removed.
+- Not done (moved to lot 3, with the rule editor rework): warning when a rule matches no recipe at the moment it is saved.
+- Verified: tsc + lint, golden-rule greps; diagnosis logic checked with a script (season + mandatory fish → two single relaxes; fish mandatory + fish forbidden → either one; three filters where only one relax is enough; no dish at all); no browser check.
+- Test (admin, Menu › Générer): make a meal impossible (e.g. « Poisson obligatoire » + « Poisson interdit » the same evening, or « De saison : Uniquement » with a strict habit) → the warning names the rule to relax with the number of recipes; tap the empty meal → each cause with « Assouplir pour ce repas »; tap it → that meal gets a recipe with the open-lock reason, the other meals do not move, the rules report shows the relaxed rule as not respected; « Autre proposition » keeps the relax, « Régénérer » drops it.
+- Next: lot 3 (#101): one screen, one « Règles du foyer » list, impossible rule detected when saved.
+
 ## 2026-12-01 — Generator rework, step 1b: rules before comfort, rules report (D-055, v6.173.0)
 - Done: two-level score (`RankedScore`: rules = habits preferred / avoid, quotas preferred, starch « De préférence », foods to use, favourites, day nutrition « De préférence »; comfort = season, history, kcal per meal, category in a row); `chooseRecipe` keeps the best rules score, then random within 1 point of comfort. Rules report after each run (`ruleReportLogic.ts`, `RuleReport` above the warnings, open when something is missed). End-of-run warnings for strict quotas and foods to use removed (now in the report).
 - Verified: tsc + lint, golden-rule greps clean; report logic checked with a script (each-meal rule partly respected, one-meal rule missed on a day, mandatory rule with an empty meal, forbidden rule broken, quota 1 of 2); no browser check.

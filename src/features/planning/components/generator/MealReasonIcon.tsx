@@ -1,4 +1,4 @@
-import { AlertTriangle, Ban, CalendarCheck, CalendarClock, Compass, Flame, Heart, History, Leaf, Recycle, Repeat, Scale, Snowflake, Sparkles } from "lucide-react";
+import { AlertTriangle, Ban, CalendarCheck, CalendarClock, Compass, LockOpen, Flame, Heart, History, Leaf, Recycle, Repeat, Scale, Snowflake, Sparkles } from "lucide-react";
 import { MealReasonKind } from "../../../../core/domain/menuGenerator";
 
 export interface MealReasonIconProps {
@@ -34,6 +34,8 @@ export const MealReasonIcon = ({ kind, size = 12 }: MealReasonIconProps) => {
       return <Ban size={size} className="shrink-0 text-red-400" />;
     case "kept":
       return <CalendarCheck size={size} className="shrink-0 text-slate-400" />;
+    case "relaxed":
+      return <LockOpen size={size} className="shrink-0 text-amber-500" />;
     case "discovery":
       return <Compass size={size} className="shrink-0 text-teal-600" />;
   }

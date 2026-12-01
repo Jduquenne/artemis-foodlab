@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { FixedMeal, GeneratedMeal, MenuGeneratorSettings, PeriodDay, RuleCheck } from "../../core/domain/menuGenerator";
+import { FixedMeal, GeneratedMeal, MenuGeneratorSettings, PeriodDay, RelaxedFilter, RuleCheck } from "../../core/domain/menuGenerator";
 import { BulkPlanningResult } from "../../core/domain/planning";
 import { FreezerBatchStock, freezerBatchStocks, getFoodIdsInFreezer } from "../../core/logic/freezer/freezerStockLogic";
 import { existingDessertsByKey, existingMealsByKey } from "../../core/logic/menuGenerator/generatorSettingsLogic";
@@ -39,6 +39,7 @@ export interface MenuGeneratorContext {
 export interface MenuGeneratorRun {
   settings: MenuGeneratorSettings;
   context: MenuGeneratorContext;
+  relaxed: Record<string, RelaxedFilter[]>;
   seed: number;
   meals: GeneratedMeal[];
   warnings: string[];
@@ -80,10 +81,12 @@ export function useMenuGenerator() {
     context: MenuGeneratorContext,
     fixed: Record<string, FixedMeal>,
     rejected: Record<string, string[]>,
+    relaxed: Record<string, RelaxedFilter[]>,
     seed: number,
   ): MenuGeneratorRun => ({
     settings,
     context,
+    relaxed,
     seed,
     ...generateMenu({
       days: context.days,
@@ -99,6 +102,7 @@ export function useMenuGenerator() {
       existingDesserts: context.existingDesserts,
       fixed,
       rejected,
+      relaxed,
       freezer: context.freezer,
       householdSize,
       seed,
@@ -108,18 +112,24 @@ export function useMenuGenerator() {
   const generate = useCallback(async (settings: MenuGeneratorSettings) => {
     await withPending(MENU_GENERATOR_PENDING_KEY, async () => {
       const context = await loadGeneratorContext(settings);
-      setRun(compute(settings, context, {}, {}, newSeed()));
+      setRun(compute(settings, context, {}, {}, {}, newSeed()));
     });
   }, [compute]);
 
   const reshuffle = useCallback(() => {
     if (!run) return;
-    setRun(compute(run.settings, run.context, lockedMealsByKey(run.meals), {}, newSeed()));
+    setRun(compute(run.settings, run.context, lockedMealsByKey(run.meals), {}, run.relaxed, newSeed()));
   }, [run, compute]);
 
   const regenerateMeal = useCallback((key: string) => {
     if (!run) return;
-    setRun(compute(run.settings, run.context, mealsAroundByKey(run.meals, key), rejectedForMeal(run.meals, key), newSeed()));
+    setRun(compute(run.settings, run.context, mealsAroundByKey(run.meals, key), rejectedForMeal(run.meals, key), run.relaxed, newSeed()));
+  }, [run, compute]);
+
+  const relaxMeal = useCallback((key: string, filter: RelaxedFilter) => {
+    if (!run) return;
+    const relaxed = { ...run.relaxed, [key]: [...(run.relaxed[key] ?? []), filter] };
+    setRun(compute(run.settings, run.context, mealsAroundByKey(run.meals, key), {}, relaxed, newSeed()));
   }, [run, compute]);
 
   const toggleLock = useCallback((key: string) => {
@@ -132,5 +142,5 @@ export function useMenuGenerator() {
     return withPending(MENU_GENERATOR_WRITE_PENDING_KEY, () => bulkAddPlanningItems(entries));
   }, [run]);
 
-  return { run, generate, reshuffle, regenerateMeal, toggleLock, write };
+  return { run, generate, reshuffle, regenerateMeal, relaxMeal, toggleLock, write };
 }

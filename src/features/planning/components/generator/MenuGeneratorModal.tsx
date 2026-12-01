@@ -37,7 +37,7 @@ export const MenuGeneratorModal = ({ startDate, onClose, onAdded }: MenuGenerato
   const [settings, setSettings] = useState<MenuGeneratorSettings>(() => restoreGeneratorSettings(savedSettings, startDate));
   const [error, setError] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<MobileView>("settings");
-  const { run, generate, reshuffle, regenerateMeal, toggleLock, write } = useMenuGenerator();
+  const { run, generate, reshuffle, regenerateMeal, relaxMeal, toggleLock, write } = useMenuGenerator();
   const pending = usePendingKey(MENU_GENERATOR_PENDING_KEY);
   const writing = usePendingKey(MENU_GENERATOR_WRITE_PENDING_KEY);
   const mealCount = run ? countGeneratedMeals(run.meals) : 0;
@@ -131,6 +131,7 @@ export const MenuGeneratorModal = ({ startDate, onClose, onAdded }: MenuGenerato
                   advanced={run.settings.advanced}
                   onToggleLock={toggleLock}
                   onRegenerate={regenerateMeal}
+                  onRelax={relaxMeal}
                 />
               ) : (
                 <div className="h-full flex flex-col items-center justify-center gap-2 text-center text-slate-400">

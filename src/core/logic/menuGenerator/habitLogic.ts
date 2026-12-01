@@ -318,3 +318,16 @@ export function foodListUsage(
     + quotas.filter((quota) => targetUsesList(quota.target, listId)).length
     + dessertRules.filter((rule) => rule.items.some((item) => item.kind === "pick" && targetUsesList(item.target, listId))).length;
 }
+
+export const habitFilterId = (rule: HabitRule): string => `habit:${rule.id}`;
+
+export function relaxSlotHabits(habits: SlotHabits, relaxedIds: ReadonlySet<string>): SlotHabits {
+  const relaxed = (rule: HabitRule) => relaxedIds.has(habitFilterId(rule));
+  return {
+    ...habits,
+    mandatory: habits.mandatory.filter((rule) => !relaxed(rule)),
+    forbidden: habits.forbidden.filter((rule) => !relaxed(rule)),
+    preferred: [...habits.preferred, ...habits.mandatory.filter(relaxed)],
+    avoid: [...habits.avoid, ...habits.forbidden.filter(relaxed)],
+  };
+}

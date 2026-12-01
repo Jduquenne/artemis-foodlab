@@ -9,6 +9,7 @@ import {
   MenuGeneratorSettings,
   PeriodDay,
   RecipeDietProfile,
+  RelaxedFilter,
 } from "../../domain/menuGenerator";
 import { Macronutrients } from "../../domain/nutrition";
 import { RecipeUsageItem } from "../../domain/planningUsage";
@@ -16,8 +17,9 @@ import { RecipeDetails } from "../../domain/recipe";
 import { createSeededRandom, pickRandom } from "../../utils/randomUtils";
 import { formatSourceDayFull } from "../../utils/dateUtils";
 import { weeksSinceIsoWeek } from "../../utils/weekUtils";
-import { MenuCatalogue, dayCandidates, recipeDietProfile, slotCandidates } from "./candidateLogic";
-import { HabitMatcher, SlotHabits, habitLabel, isOneMealHabit, matchesHabitRule, respectsStrictHabits, slotHabits } from "./habitLogic";
+import { MenuCatalogue, dayCandidates, isGeneratableDish, recipeDietProfile, slotCandidates } from "./candidateLogic";
+import { MealFilter, diagnoseEmptyMeal, emptyMealSummary, relaxedSettings, settingsFilters } from "./emptyMealLogic";
+import { HabitMatcher, SlotHabits, habitFilterId, habitLabel, isOneMealHabit, matchesHabitRule, relaxSlotHabits, respectsStrictHabits, slotHabits } from "./habitLogic";
 import { FreezerBatchStock } from "../freezer/freezerStockLogic";
 import { FreezerReservation, OpenSlot, createFreezerPlan, reserveFreezerSlots } from "./freezerPlanLogic";
 import { RankedScore, kcalDeviation, scoreCandidate, slotKcalTarget } from "./mealScoreLogic";
@@ -66,6 +68,7 @@ export interface MenuEngineInput {
   existingDesserts: Record<string, string[]>;
   fixed: Record<string, FixedMeal>;
   rejected: Record<string, string[]>;
+  relaxed: Record<string, RelaxedFilter[]>;
   freezer: readonly FreezerBatchStock[];
   householdSize: number;
   seed: number;
@@ -106,6 +109,7 @@ export function generateMenu(input: MenuEngineInput): MenuGenerationResult {
   const { days, settings, catalogue } = input;
   const random = createSeededRandom(input.seed);
   const candidatesBySlot = new Map(settings.slots.map((slot) => [slot, slotCandidates(catalogue, slot, settings)]));
+  const dishesBySlot = new Map(settings.slots.map((slot) => [slot, Object.values(catalogue.recipes).filter((recipe) => isGeneratableDish(recipe, slot))]));
   const fixedCodes = Object.values(input.fixed).flatMap((meal) => (meal.kind === "recipe" ? [meal.recipeCode] : []));
   const existingCodes = Object.values(input.existing).flat();
   const used = new Set([...existingCodes, ...fixedCodes]);
@@ -163,11 +167,19 @@ export function generateMenu(input: MenuEngineInput): MenuGenerationResult {
     sequence.map(({ day, slot, key }) => [key, slotHabits(settings.habits, day.day, slot, assignedHabits.get(key) ?? [])]),
   );
   const noHabits = slotHabits([], "", GENERATED_SLOTS[0]);
-  const habitsOf = (key: string) => habitsByKey.get(key) ?? noHabits;
+  const relaxedIdsOf = (key: string): ReadonlySet<string> => new Set((input.relaxed[key] ?? []).map((filter) => filter.id));
+  const settingsFor = (key: string) => relaxedSettings(settings, relaxedIdsOf(key));
+  const habitsOf = (key: string) => {
+    const habits = habitsByKey.get(key) ?? noHabits;
+    const relaxedIds = relaxedIdsOf(key);
+    return relaxedIds.size > 0 ? relaxSlotHabits(habits, relaxedIds) : habits;
+  };
   const slotPoolOf = (slot: GeneratedSlotType, key: string) => {
-    const rejected = input.rejected[key] ?? [];
+    const relaxedIds = relaxedIdsOf(key);
+    const rejected = relaxedIds.has("rejected") ? [] : (input.rejected[key] ?? []);
     const habits = habitsOf(key);
-    return (candidatesBySlot.get(slot) ?? []).filter(
+    const base = relaxedIds.size > 0 ? slotCandidates(catalogue, slot, settingsFor(key)) : (candidatesBySlot.get(slot) ?? []);
+    return base.filter(
       (recipe) => !rejected.includes(recipe.code) && respectsStrictHabits(recipe, habits, matcher),
     );
   };
@@ -190,7 +202,7 @@ export function generateMenu(input: MenuEngineInput): MenuGenerationResult {
   const required = new Set(settings.preferredFoods.filter((item) => item.mode === "atLeastOnce").map((item) => item.foodId));
   const toPlace = settings.preferredFoods.filter((item) => !covered.has(item.foodId)).map((item) => item.foodId);
   const eligibleOf = (day: PeriodDay, slot: GeneratedSlotType, key: string) =>
-    dayCandidates(slotPoolOf(slot, key), day.month, settings.season, catalogue);
+    dayCandidates(slotPoolOf(slot, key), day.month, settingsFor(key).season, catalogue);
   const freeSlots = sequence
     .filter(({ key }) => !isKept(key) && !fixedOf(key) && !reservations[key] && !habitsOf(key).noMeal)
     .map(({ day, slot, key }) => ({ key, candidates: eligibleOf(day, slot, key) }));
@@ -378,33 +390,38 @@ export function generateMenu(input: MenuEngineInput): MenuGenerationResult {
     };
     const starchViolations = (recipe: RecipeDetails) =>
       advanced.starchInRow === "off" ? [] : starchRunViolations(starchesOf([recipe.code]), starchHistory, upcomingStarches, advanced.starchMax);
-    const strictFilters: { label: string; keep: (recipe: RecipeDetails) => boolean }[] = [
+    const strictFilters: MealFilter[] = [
       ...(advanced.repeatMode === "strict"
         ? [{
+            id: "repeat",
             label: `pas de recette planifiée il y a moins de ${advanced.repeatWeeks} sem.`,
             keep: (recipe: RecipeDetails) => (input.weeksSinceEaten[recipe.code] ?? Infinity) >= advanced.repeatWeeks,
           }]
         : []),
       ...(advanced.categoryInRow === "strict"
         ? [{
+            id: "categoryInRow",
             label: "pas deux fois la même catégorie à la suite",
             keep: (recipe: RecipeDetails) => recipe.categoryId !== previousCategoryId && recipe.categoryId !== nextCategoryId,
           }]
         : []),
       ...(advanced.starchInRow === "strict"
         ? [{
+            id: "starch",
             label: `pas plus de ${advanced.starchMax} repas de suite avec le même féculent`,
             keep: (recipe: RecipeDetails) => starchViolations(recipe).length === 0,
           }]
         : []),
       ...(dayLimitsActive && dayLimits.mode === "strict"
         ? [{
+            id: "dayNutrition",
             label: `nutrition de la journée (${formatDayLimits(dayLimits)}${dayComplete ? "" : ", maximums seulement"})`,
             keep: (recipe: RecipeDetails) => dayDeviation(recipe) < 1e-9,
           }]
         : []),
       ...(!dayLimitsActive && advanced.kcalMode === "strict" && kcalTarget
         ? [{
+            id: "kcal",
             label: `kcal à ±${advanced.kcalTolerance} % de ${kcalTarget}`,
             keep: (recipe: RecipeDetails) => (kcalDeviation(input.macros[recipe.code]?.kcal, kcalTarget) ?? 0) <= advanced.kcalTolerance / 100,
           }]
@@ -415,6 +432,7 @@ export function generateMenu(input: MenuEngineInput): MenuGenerationResult {
       [previousCode, nextCode].some((code) => code !== null && catalogue.recipes[code] !== undefined && matchesQuota(catalogue.recipes[code], quota, matcher));
     for (const quota of quotas.filter((item) => item.noConsecutive && item.strictness === "strict" && adjacentMatch(item))) {
       strictFilters.push({
+        id: `noConsecutive:${quota.id}`,
         label: `pas 2 fois de suite : ${quotaLabel(quota, names)}`,
         keep: (recipe: RecipeDetails) => !matchesQuota(recipe, quota, matcher),
       });
@@ -423,13 +441,12 @@ export function generateMenu(input: MenuEngineInput): MenuGenerationResult {
       quota.max !== null
       && quota.strictness === "strict"
       && !forcedQuotaIds.get(key)?.has(quota.id)
+      && !relaxedIdsOf(key).has(`quota:${quota.id}`)
       && countOf(quota.id) + forcedAfter(quota.id, blockKey, index) >= quota.max,
     );
     const quotaEligible = eligibleOf(day, slot, key).filter((recipe) => cappedQuotas.every((quota) => !matchesQuota(recipe, quota, matcher)));
-    const blockingFilter = strictFilters.find((_filter, position) =>
-      quotaEligible.filter((recipe) => strictFilters.slice(0, position + 1).every((f) => f.keep(recipe))).length === 0,
-    );
-    const allEligible = quotaEligible.filter((recipe) => strictFilters.every((filter) => filter.keep(recipe)));
+    const activeStrictFilters = strictFilters.filter((filter) => !relaxedIdsOf(key).has(filter.id));
+    const allEligible = quotaEligible.filter((recipe) => activeStrictFilters.every((filter) => filter.keep(recipe)));
     const requiredPool = pendingFood && required.has(pendingFood)
       ? allEligible.filter((recipe) => foodsOf(recipe.code).has(pendingFood))
       : [];
@@ -503,33 +520,28 @@ export function generateMenu(input: MenuEngineInput): MenuGenerationResult {
     const choice = chooseRecipe(pool, (recipe) => scoreCandidate(recipe, context), random);
 
     if (!choice) {
-      const strict = [...habits.mandatory, ...habits.forbidden];
-      const strictLabel = strict.map((rule) => habitLabel(rule, names)).join(" + ");
-      const cappedLabel = cappedQuotas.map((quota) => quotaLabel(quota, names)).join(" + ");
-      if (strict.length === 0 && cappedQuotas.length > 0) {
-        warnings.push(`${formatSourceDayFull(day.date)}, ${GENERATED_SLOT_LABELS[slot].toLowerCase()} : aucune recette possible sans dépasser ${cappedLabel}.`);
-      }
-      if (strict.length === 0 && cappedQuotas.length === 0 && blockingFilter && quotaEligible.length > 0) {
-        warnings.push(`${formatSourceDayFull(day.date)}, ${GENERATED_SLOT_LABELS[slot].toLowerCase()} : aucune recette ne respecte le réglage strict « ${blockingFilter.label} ».`);
-      }
-      const label = strict.length > 0
-        ? `Aucune recette ne respecte les habitudes : ${strictLabel}`
-        : blockingFilter && quotaEligible.length > 0
-          ? `Aucune recette ne respecte : ${blockingFilter.label}`
-          : cappedQuotas.length > 0
-          ? `Aucune recette possible sans dépasser : ${cappedLabel}`
-          : (input.rejected[key] ?? []).length > 0
-          ? "Aucune autre recette ne respecte les filtres"
-          : "Aucune recette ne respecte les filtres";
-      if (strict.length > 0) {
-        warnings.push(`${formatSourceDayFull(day.date)}, ${GENERATED_SLOT_LABELS[slot].toLowerCase()} : aucune recette ne respecte les habitudes ${strictLabel}.`);
-      }
-      place({ key, day, slot, kind: "empty", dessertCodes: [], reasons: [{ kind: "empty", label }] }, null);
+      const rejectedCodes = input.rejected[key] ?? [];
+      const filters: MealFilter[] = [
+        ...settingsFilters(settingsFor(key), day.month, catalogue),
+        ...habits.mandatory.map((rule) => ({ id: habitFilterId(rule), label: habitLabel(rule, names), keep: (recipe: RecipeDetails) => matchesHabitRule(recipe, rule, matcher) })),
+        ...habits.forbidden.map((rule) => ({ id: habitFilterId(rule), label: habitLabel(rule, names), keep: (recipe: RecipeDetails) => !matchesHabitRule(recipe, rule, matcher) })),
+        ...cappedQuotas.map((quota) => ({ id: `quota:${quota.id}`, label: `quota atteint : ${quotaLabel(quota, names)}`, keep: (recipe: RecipeDetails) => !matchesQuota(recipe, quota, matcher) })),
+        ...activeStrictFilters,
+        ...(rejectedCodes.length > 0 && !relaxedIdsOf(key).has("rejected") ? [{ id: "rejected", label: "recettes déjà écartées pour ce repas", keep: (recipe: RecipeDetails) => !rejectedCodes.includes(recipe.code) }] : []),
+      ];
+      const diagnosis = diagnoseEmptyMeal(dishesBySlot.get(slot) ?? [], filters);
+      const summary = emptyMealSummary(diagnosis);
+      warnings.push(`${formatSourceDayFull(day.date)}, ${GENERATED_SLOT_LABELS[slot].toLowerCase()} : aucune recette, ${summary}.`);
+      place({ key, day, slot, kind: "empty", diagnosis, dessertCodes: [], reasons: [{ kind: "empty", label: `Aucune recette : ${summary}` }] }, null);
       continue;
     }
 
     used.add(choice.recipe.code);
-    const scopeReasons = scope.reason ? [scope.reason] : [];
+    const relaxedLabels = (input.relaxed[key] ?? []).map((filter) => filter.label);
+    const scopeReasons: MealReason[] = [
+      ...(relaxedLabels.length > 0 ? [{ kind: "relaxed", label: `Assoupli pour ce repas : ${relaxedLabels.join(", ")}` } satisfies MealReason] : []),
+      ...(scope.reason ? [scope.reason] : []),
+    ];
     const reasons = fresh.length > 0
       ? [...scopeReasons, ...choice.reasons]
       : [{ kind: "repeat", label: "Répétée faute d'autre recette" } satisfies MealReason, ...scopeReasons, ...choice.reasons];

@@ -191,16 +191,34 @@ export type MealReasonKind =
   | "repeat"
   | "empty"
   | "kept"
-  | "discovery";
+  | "discovery"
+  | "relaxed";
+
+export interface RelaxedFilter {
+  id: string;
+  label: string;
+}
 
 export interface MealReason {
   kind: MealReasonKind;
   label: string;
 }
 
+export interface EmptyMealCause {
+  id: string;
+  label: string;
+  removes: number;
+  unlocks: number;
+}
+
+export interface EmptyMealDiagnosis {
+  total: number;
+  causes: EmptyMealCause[];
+}
+
 export type GeneratedMealContent =
   | { kind: "recipe"; recipeCode: string; locked: boolean }
-  | { kind: "empty" }
+  | { kind: "empty"; diagnosis: EmptyMealDiagnosis }
   | { kind: "noMeal" }
   | { kind: "kept" };
 

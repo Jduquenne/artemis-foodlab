@@ -16,6 +16,12 @@ Entries before 2026-10-07 were migrated from the former agent memory and `CLAUDE
 
 ---
 
+## 2026-12-01 — One account button in the sidebar (v6.171.2)
+- Owner: the profile badge looked out of place in the middle of the sidebar buttons, the sidebar was far too crowded. Owner choice: one « moi » button (Slack / Linear / Notion pattern).
+- Done: `SidebarAccountMenu` (active profile initial and colour, red dot on unread news or feedback reply: owner wanted it visible, orange was lost on an orange profile) with « Profil actif » (2+ profiles), Nouveautés, Donner mon avis (current screen as area), Réglages. Admin icons grouped above it with a separator. Removed: `ProfileQuickSwitch`, `NewsButton`, `FeedbackButton`, the ⚙ link; news modal state left `Layout`.
+- Verified: tsc + lint, golden-rule greps clean; no browser check.
+- Test: sidebar shows the 6 screens, then (admin) Créateur + Dashboard, then the round; tap → menu; switch profile → journal / planning kcal follow; Nouveautés (to see the dot: clear `cipe_news_last_seen` in the browser storage, or wait for a new recipe) → « Nouveau » pill in the menu, modal, dot gone; Donner mon avis from Courses → area Courses; unread reply → dot on the round and pill in the menu; Réglages → screen, round ringed orange; one profile → no « Profil actif » section; phone and portrait tablet: menu fits next to the sidebar.
+
 ## 2026-12-01 — #108 account, profiles and accompaniments as panels (v6.171.1)
 - Done (commit B): `AccountPanel` (from `AccountModal`, account type badge at the top), `ProfilesPanel` (from `ProfilesModal`; « Préférences » sub-view `FoodGroupDefaultsPanel` without its close button), `AccompanimentsPanel` (from `AccompanimentsModal`; editor with a « ‹ » back bar). `SettingsPanelBody` (scrolling body, `max-w-xl`) for the simple panels; `SettingsPanel` no longer scrolls itself, so the sub-views keep their fixed footer. Journal « gérer les profils » → `/settings/profiles`. Removed: the three windows and `WindowLauncherPanel`.
 - Verified: tsc + lint, golden-rule greps clean; no browser check.

@@ -1,35 +1,20 @@
-import { lazy, Suspense, useState } from 'react';
 import { ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { SidebarLink } from './SidebarLink';
-import { BarChart3, ChefHat, Settings } from 'lucide-react';
+import { BarChart3, ChefHat } from 'lucide-react';
 import { SidebarLogo } from './SidebarLogo';
 import { SidebarNav } from './SidebarNav';
-import { ProfileQuickSwitch } from './ProfileQuickSwitch';
-import { NewsButton } from './NewsButton';
-import { FeedbackButton } from './FeedbackButton';
+import { SidebarAccountMenu } from './SidebarAccountMenu';
 import { DemoBanner } from './DemoBanner';
-import { useNewsStore } from '../../store/useNewsStore';
 import { useIsAdmin } from '../../hooks/useIsAdmin';
 import { useAppRefresh } from '../../hooks/useAppRefresh';
 import { useAuthStore } from '../../store/useAuthStore';
 
-const NewsModal = lazy(() =>
-  import('../../../features/news/NewsModal').then((m) => ({ default: m.NewsModal }))
-);
-
 export const Layout = ({ children }: { children: ReactNode }) => {
-  const [newsOpen, setNewsOpen] = useState(false);
-  const { hasNew, markAsSeen } = useNewsStore();
   const isAdmin = useIsAdmin();
   const demoExpiresAt = useAuthStore((s) => (s.user?.isDemo ? s.user.demoExpiresAt : null));
   useAppRefresh();
   const location = useLocation();
-
-  const handleOpenNews = () => {
-    setNewsOpen(true);
-    markAsSeen();
-  };
 
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-slate-50">
@@ -38,17 +23,14 @@ export const Layout = ({ children }: { children: ReactNode }) => {
 
         <SidebarNav />
 
-        <div className="flex flex-col items-center gap-1">
+        <div className="flex flex-col items-center gap-3 tablet:gap-4">
           {isAdmin && (
-            <SidebarLink to="/recipe-builder" label="Créateur de recette" icon={<ChefHat className="w-5 h-5" />} active={location.pathname.startsWith('/recipe-builder')} />
+            <div className="flex flex-col items-center gap-1 pb-3 tablet:pb-4 border-b border-slate-200">
+              <SidebarLink to="/recipe-builder" label="Créateur de recette" icon={<ChefHat className="w-5 h-5" />} active={location.pathname.startsWith('/recipe-builder')} />
+              <SidebarLink to="/dashboard" label="Dashboard" icon={<BarChart3 className="w-5 h-5" />} active={location.pathname.startsWith('/dashboard')} />
+            </div>
           )}
-          {isAdmin && (
-            <SidebarLink to="/dashboard" label="Dashboard" icon={<BarChart3 className="w-5 h-5" />} active={location.pathname.startsWith('/dashboard')} />
-          )}
-          <ProfileQuickSwitch />
-          <NewsButton hasNew={hasNew} onOpen={handleOpenNews} />
-          <FeedbackButton />
-          <SidebarLink to="/settings" label="Réglages" icon={<Settings className="w-5 h-5" />} active={location.pathname.startsWith('/settings')} />
+          <SidebarAccountMenu />
         </div>
       </aside>
 
@@ -58,10 +40,6 @@ export const Layout = ({ children }: { children: ReactNode }) => {
           {children}
         </main>
       </div>
-
-      <Suspense>
-        {newsOpen && <NewsModal onClose={() => setNewsOpen(false)} />}
-      </Suspense>
     </div>
   );
 };

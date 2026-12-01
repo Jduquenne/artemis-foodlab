@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { AlertTriangle } from "lucide-react";
-import { AdvancedSettings, GeneratedMeal, GeneratedSlotType, PeriodDay } from "../../../../core/domain/menuGenerator";
+import { AdvancedSettings, GeneratedMeal, GeneratedSlotType, PeriodDay, RuleCheck } from "../../../../core/domain/menuGenerator";
 import { generatedRecipeCode } from "../../../../core/logic/menuGenerator/generatedMealLogic";
 import { dayKcalSummary, mealsByKey, previewWeeks } from "../../../../core/logic/menuGenerator/menuPreviewLogic";
 import { useActiveProfile } from "../../../../shared/hooks/useActiveProfile";
@@ -9,6 +9,7 @@ import { ChoicePills } from "./ChoicePills";
 import { GeneratedMealDetail } from "./GeneratedMealDetail";
 import { GeneratorDayList } from "./GeneratorDayList";
 import { GeneratorWeekGrid } from "./GeneratorWeekGrid";
+import { RuleReport } from "./RuleReport";
 
 export interface GeneratorPreviewProps {
   days: PeriodDay[];
@@ -16,12 +17,14 @@ export interface GeneratorPreviewProps {
   meals: GeneratedMeal[];
   existing: Record<string, string[]>;
   warnings: string[];
+  checks: RuleCheck[];
+  runId: number;
   advanced: AdvancedSettings;
   onToggleLock: (key: string) => void;
   onRegenerate: (key: string) => void;
 }
 
-export const GeneratorPreview = ({ days, slots, meals, existing, warnings, advanced, onToggleLock, onRegenerate }: GeneratorPreviewProps) => {
+export const GeneratorPreview = ({ days, slots, meals, existing, warnings, checks, runId, advanced, onToggleLock, onRegenerate }: GeneratorPreviewProps) => {
   const recipes = useRecipesSnapshot();
   const { macros } = useRecipeMetricsSnapshot();
   const kcalTarget = useActiveProfile()?.kcalTarget ?? null;
@@ -50,6 +53,7 @@ export const GeneratorPreview = ({ days, slots, meals, existing, warnings, advan
 
   return (
     <div className="h-full min-h-0 flex flex-col gap-3">
+      <RuleReport key={runId} checks={checks} />
       {warnings.length > 0 && (
         <ul className="shrink-0 flex flex-col gap-1 rounded-xl bg-amber-50 dark:bg-amber-900/20 px-3 py-2">
           {warnings.map((warning) => (

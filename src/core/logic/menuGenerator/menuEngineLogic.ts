@@ -20,7 +20,7 @@ import { MenuCatalogue, dayCandidates, recipeDietProfile, slotCandidates } from 
 import { HabitMatcher, SlotHabits, habitLabel, isOneMealHabit, matchesHabitRule, respectsStrictHabits, slotHabits } from "./habitLogic";
 import { FreezerBatchStock } from "../freezer/freezerStockLogic";
 import { FreezerReservation, OpenSlot, createFreezerPlan, reserveFreezerSlots } from "./freezerPlanLogic";
-import { kcalDeviation, scoreCandidate, slotKcalTarget } from "./mealScoreLogic";
+import { RankedScore, kcalDeviation, scoreCandidate, slotKcalTarget } from "./mealScoreLogic";
 import { STARCH_SCORE, starchFoodIds, starchRunViolations } from "./starchLogic";
 import { generatedMealCodes, generatedRecipeCode } from "./generatedMealLogic";
 import { dessertCandidates, dessertPickLabel, dessertRuleFor, pickDessert, seasonalDessertPool } from "./dessertLogic";
@@ -38,6 +38,7 @@ import {
 } from "./dayNutritionLogic";
 import { assignToRandomSlots, createFoodIndex, preferredFoodReason } from "./preferredFoodLogic";
 import { assignDiscoverySlots, repertoireOf, scopeToRepertoire } from "./repertoireLogic";
+import { habitChecks, preferredFoodChecks, quotaChecks } from "./ruleReportLogic";
 import {
   QuotaBlock,
   assignQuotaSlots,
@@ -70,7 +71,9 @@ export interface MenuEngineInput {
   seed: number;
 }
 
-const SCORE_BAND = 1;
+const COMFORT_BAND = 1;
+
+const RULES_EPSILON = 1e-9;
 
 export function mealKey(date: string, slot: GeneratedSlotType): string {
   return `${date}:${slot}`;
@@ -87,13 +90,15 @@ export function weeksSinceEatenMap(usage: readonly RecipeUsageItem[], now: Date)
 
 function chooseRecipe(
   pool: readonly RecipeDetails[],
-  score: (recipe: RecipeDetails) => { score: number; reasons: MealReason[] },
+  score: (recipe: RecipeDetails) => RankedScore,
   random: () => number,
 ): { recipe: RecipeDetails; reasons: MealReason[] } | null {
   if (pool.length === 0) return null;
   const scored = pool.map((recipe) => ({ recipe, ...score(recipe) }));
-  const best = Math.max(...scored.map((entry) => entry.score));
-  const picked = pickRandom(scored.filter((entry) => entry.score >= best - SCORE_BAND), random);
+  const bestRules = Math.max(...scored.map((entry) => entry.rules));
+  const ruleBest = scored.filter((entry) => entry.rules >= bestRules - RULES_EPSILON);
+  const bestComfort = Math.max(...ruleBest.map((entry) => entry.comfort));
+  const picked = pickRandom(ruleBest.filter((entry) => entry.comfort >= bestComfort - COMFORT_BAND), random);
   return picked ? { recipe: picked.recipe, reasons: picked.reasons } : null;
 }
 
@@ -554,22 +559,10 @@ export function generateMenu(input: MenuEngineInput): MenuGenerationResult {
     lastDesserts.set(meal.slot, new Set(chosen));
   }
   warnings.push(...missingDessertWarnings);
-  for (const quota of quotas.filter((item) => item.strictness === "strict")) {
-    for (const block of quotaBlocks) {
-      const count = counts.get(quotaCounterKey(quota.id, block.blockKey)) ?? 0;
-      const target = quotaMinFor(quota, block.dayCount);
-      if (quota.min !== null && count < target) {
-        warnings.push(`${block.label} : ${quotaLabel(quota, names)} non atteint (${count} sur ${target}).`);
-      }
-      if (quota.max !== null && count > quota.max) {
-        warnings.push(`${block.label} : ${quotaLabel(quota, names)} dépassé (${count}) à cause des repas déjà prévus, gardés ou des habitudes.`);
-      }
-    }
-  }
-  for (const foodId of required) {
-    if (covered.has(foodId)) continue;
-    const name = catalogue.foods[foodId]?.name ?? foodId;
-    warnings.push(`« ${name} » n'a pas pu être utilisé : aucune recette compatible avec les filtres sur les créneaux libres.`);
-  }
-  return { meals, warnings };
+  const checks = [
+    ...habitChecks(settings.habits, meals, input.existing, catalogue, matcher, names),
+    ...quotaChecks(quotas, quotaBlocks, (quotaId, blockKey) => counts.get(quotaCounterKey(quotaId, blockKey)) ?? 0, names),
+    ...preferredFoodChecks(settings.preferredFoods, covered, catalogue),
+  ];
+  return { meals, warnings, checks };
 }

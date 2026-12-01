@@ -39,6 +39,12 @@ export interface CandidateScore {
   reasons: MealReason[];
 }
 
+export interface RankedScore {
+  rules: number;
+  comfort: number;
+  reasons: MealReason[];
+}
+
 export function slotKcalTarget(dailyTarget: number | null, slot: GeneratedSlotType, advanced: AdvancedSettings): number | null {
   return dailyTarget && dailyTarget > 0 ? Math.round((dailyTarget * advanced.kcalShares[slot]) / 100) : null;
 }
@@ -109,21 +115,26 @@ function preferredScore(recipe: RecipeDetails, context: ScoreContext): Candidate
   return { score, reasons: reason ? [reason] : [] };
 }
 
-export function scoreCandidate(recipe: RecipeDetails, context: ScoreContext): CandidateScore {
-  const parts = [
+const total = (parts: readonly CandidateScore[]): number => parts.reduce((sum, part) => sum + part.score, 0);
+
+export function scoreCandidate(recipe: RecipeDetails, context: ScoreContext): RankedScore {
+  const rules = [
     habitScore(recipe, context.habits, context.matcher, context.names),
     context.quotaAdjust(recipe),
     context.starchAdjust(recipe),
     preferredScore(recipe, context),
-    seasonScore(recipe, context),
     favoriteScore(recipe, context),
+    context.dayNutritionAdjust(recipe),
+  ];
+  const comfort = [
+    seasonScore(recipe, context),
     historyScore(context.weeksSinceEaten[recipe.code], context.advanced),
     kcalScore(context.macros[recipe.code]?.kcal, slotKcalTarget(context.kcalTarget, context.slot, context.advanced), context.advanced, context.dayLimitsActive),
-    context.dayNutritionAdjust(recipe),
     varietyScore(recipe, context),
   ];
   return {
-    score: parts.reduce((sum, part) => sum + part.score, 0),
-    reasons: parts.flatMap((part) => part.reasons),
+    rules: total(rules),
+    comfort: total(comfort),
+    reasons: [...rules, ...comfort].flatMap((part) => part.reasons),
   };
 }

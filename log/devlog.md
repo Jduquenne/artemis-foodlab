@@ -16,6 +16,12 @@ Entries before 2026-10-07 were migrated from the former agent memory and `CLAUDE
 
 ---
 
+## 2026-12-01 — Generator rework, step 1b: rules before comfort, rules report (D-055, v6.173.0)
+- Done: two-level score (`RankedScore`: rules = habits preferred / avoid, quotas preferred, starch « De préférence », foods to use, favourites, day nutrition « De préférence »; comfort = season, history, kcal per meal, category in a row); `chooseRecipe` keeps the best rules score, then random within 1 point of comfort. Rules report after each run (`ruleReportLogic.ts`, `RuleReport` above the warnings, open when something is missed). End-of-run warnings for strict quotas and foods to use removed (now in the report).
+- Verified: tsc + lint, golden-rule greps clean; report logic checked with a script (each-meal rule partly respected, one-meal rule missed on a day, mandatory rule with an empty meal, forbidden rule broken, quota 1 of 2); no browser check.
+- Test (admin, Menu › Générer): a « de préférence » habit (e.g. poisson le vendredi soir) is now followed whenever a matching dish exists; the « Règles : … » line above the grid, open when something is not respected, with the meals concerned; « Autre proposition » / « Proposer une autre recette » refresh it; with no rule, no report line.
+- Next: lot 2 (#102): why a meal is empty, rule by rule, and « Assouplir pour ce repas ».
+
 ## 2026-12-01 — Generator rework, step 1a: repertoire first (D-054, v6.172.0)
 - Owner: the generator is not used (too complicated, too many unsuitable meals even with rules, unclear conflict messages); every rule is useful but there are too many and some are not respected. Plan validated: lot 1 engine (1a repertoire, 1b priorities instead of an additive score + rules report), lot 2 exact explanations and one-tap relax (#102), lot 3 one screen with one « Règles du foyer » list (#101). #107 cancelled by the owner (bench deleted).
 - Diagnosis (code): candidates = whole catalogue, +0.5 for never-planned recipes; about ten small additive scores (« de préférence » rules ±3 drowned by season / history / kcal), random pick within 1 point of the best; greedy slot-by-slot fill; empty-meal messages blame the last strict filter in a fixed order, list every strict habit together, never name diet / excluded foods / banned recipes / strict season.

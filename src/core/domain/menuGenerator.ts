@@ -214,7 +214,17 @@ export type GeneratedMeal = {
 
 export type FixedMeal = Exclude<GeneratedMeal, { kind: "kept" }>;
 
+export type RuleCheckStatus = "respected" | "partly" | "missed";
+
+export interface RuleCheck {
+  id: string;
+  label: string;
+  status: RuleCheckStatus;
+  misses: string[];
+}
+
 export interface MenuGenerationResult {
   meals: GeneratedMeal[];
   warnings: string[];
+  checks: RuleCheck[];
 }

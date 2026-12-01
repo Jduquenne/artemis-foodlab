@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { FixedMeal, GeneratedMeal, MenuGeneratorSettings, PeriodDay } from "../../core/domain/menuGenerator";
+import { FixedMeal, GeneratedMeal, MenuGeneratorSettings, PeriodDay, RuleCheck } from "../../core/domain/menuGenerator";
 import { BulkPlanningResult } from "../../core/domain/planning";
 import { FreezerBatchStock, freezerBatchStocks, getFoodIdsInFreezer } from "../../core/logic/freezer/freezerStockLogic";
 import { existingDessertsByKey, existingMealsByKey } from "../../core/logic/menuGenerator/generatorSettingsLogic";
@@ -42,6 +42,7 @@ export interface MenuGeneratorRun {
   seed: number;
   meals: GeneratedMeal[];
   warnings: string[];
+  checks: RuleCheck[];
 }
 
 async function loadGeneratorContext(settings: MenuGeneratorSettings): Promise<MenuGeneratorContext> {

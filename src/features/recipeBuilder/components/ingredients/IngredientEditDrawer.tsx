@@ -86,7 +86,7 @@ export const IngredientEditDrawer = ({ ingredient, onChange, onClose }: Ingredie
           </div>
 
           <div>
-            <label className={LABEL_CLASS}>{isBase ? (ingredient.unit === Unit.G ? "Grammes cuits" : "Portions") : "Quantité"}</label>
+            <label className={LABEL_CLASS}>{isBase ? (ingredient.unit === Unit.G ? "Grammes" : "Portions") : "Quantité"}</label>
             <DecimalInput
               value={ingredient.quantity}
               onValueChange={(quantity) => update({ quantity })}

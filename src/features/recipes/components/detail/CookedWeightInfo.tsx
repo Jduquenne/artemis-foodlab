@@ -14,8 +14,8 @@ export const CookedWeightInfo = ({ recipe, macros, compact = false }: CookedWeig
   const kcal100 = macros ? kcalPer100CookedGrams(recipe, macros.kcal) : null;
   return (
     <div className={`${compact ? 'text-left' : 'text-center'} text-[11px] leading-snug text-slate-400`}>
-      <p className="font-semibold text-slate-500">1 part ≈ {Math.round(perPortion)} g cuits</p>
-      {kcal100 !== null && <p>{Math.round(kcal100)} kcal / 100 g cuits</p>}
+      <p className="font-semibold text-slate-500">1 part ≈ {Math.round(perPortion)} g</p>
+      {kcal100 !== null && <p>{Math.round(kcal100)} kcal / 100 g</p>}
     </div>
   );
 };

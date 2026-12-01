@@ -197,7 +197,7 @@ export const RecipePortionRow = ({ recipeId, planningSlotItemId, mealChoices, ac
             onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
             className={`w-12 text-[11px] font-bold text-center bg-subtle rounded px-1 py-0.5 outline-none focus:ring-1 focus:ring-orange-400 ${gramsEaten !== undefined ? "text-orange-500" : "text-slate-400"}`}
           />
-          <span className="text-[11px] text-slate-400">g cuits</span>
+          <span className="text-[11px] text-slate-400">g</span>
         </div>
       )}
 

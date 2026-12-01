@@ -70,7 +70,7 @@ export const CookingDraftCard = ({ draft, invalid, onChange, onRemove }: Cooking
             )}
             <FormField
               label="Ratio cru → cuit"
-              hint={draft.cookedRatio !== null ? `100 g cru ≈ ${Math.round(cookedGrams(100, draft.cookedRatio))} g cuits` : "Ex. 2,5 pour le riz"}
+              hint={draft.cookedRatio !== null ? `100 g cru ≈ ${Math.round(cookedGrams(100, draft.cookedRatio))} g` : "Ex. 2,5 pour le riz"}
             >
               <DecimalInput
                 value={draft.cookedRatio}

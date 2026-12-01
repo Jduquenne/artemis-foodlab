@@ -20,6 +20,7 @@ Entries before 2026-10-07 were migrated from the former agent memory and `CLAUDE
 - Owner: everything shipped in prod tested, the remaining feedback is about other topics; 25 issues of #70 closed in `dev/issues.json` (#71 → #109 except #79, #92 and the cancelled ones). 13 open, #79 kept open (hidden feature).
 - Done: Recipe Builder base unit select shows « g » instead of « g cuits » (owner: confusing). The journal field, the recipe detail and the cooked equivalent hint keep « g cuits ».
 - Test: Recipe Builder › a recipe with a base that has a cooked weight → unit select « portion / g »; pick g → saved, macros unchanged.
+- Then (v6.170.46, owner: same everywhere): every « g cuits » label became « g »: journal grams field, recipe detail (« 1 part ≈ N g », « N kcal / 100 g »), cooking sheet (« ≈ N g » per method; its subtitle still says « poids cuits indicatifs »), cooked equivalent hint in the builder, phone drawer label « Grammes », admin ratio hint « 100 g cru ≈ N g ». Test: each of these screens shows « g » only.
 
 ## 2026-11-26 — End of session: everything in prod, owner tests (docs, v6.170.44)
 - Owner: API (D-079 → D-085, #109, D-081 / D-082 removal `9cd0f4b`) and front (v6.170.5 → v6.170.43) pushed to prod. Docs: « live in prod » in `docs/api.md`, specs and roadmap; API hashes still `TODO(owner)` (D-068, D-078, D-079, D-080 → D-085, #109).

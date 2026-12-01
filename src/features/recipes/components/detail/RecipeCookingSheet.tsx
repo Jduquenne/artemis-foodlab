@@ -52,7 +52,7 @@ export const RecipeCookingSheet = ({ rows, portions, onClose }: RecipeCookingShe
                       )}
                     </span>
                     {cooked !== null && (
-                      <span className="text-sm font-black text-orange-600 tabular-nums shrink-0">≈ {grams(cooked)} cuits</span>
+                      <span className="text-sm font-black text-orange-600 tabular-nums shrink-0">≈ {grams(cooked)}</span>
                     )}
                   </div>
                   {cooking.note && <p className="text-xs italic text-slate-400">{cooking.note}</p>}

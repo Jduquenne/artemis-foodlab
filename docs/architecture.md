@@ -142,7 +142,8 @@ Persisted keys: `theme`, `last_recipe_search`, `cipe_shopping_price_calc`, `cipe
 
 - All routes use `React.lazy`; the route table is inline in `src/App.tsx` (`HashRouter`, Vite `base: "/artemis-foodlab/"`).
 - `/recipe-builder` and `/dashboard` are mounted only for `user.role === "admin"`; an unknown route and `/` redirect to `/today` (home screen since issue #72, owner 2026-11-26; was `/journal`). `/household` redirects to `/shopping` (household is a tab of the Shopping view).
-- Sidebar: 5 entries (Journal · Menu · Recettes · Courses · Congélateur) + Recipe Builder (`ChefHat`) and Dashboard icons at the bottom for admins, rendered in `Layout.tsx`.
+- `/settings` and `/settings/:section` « Réglages » (issue #108, `features/settings/SettingsModule.tsx`): the one settings screen (list of sections + panel), reached from the ⚙ link of the sidebar; `docs/spec-accounts.md` § Settings screen.
+- Sidebar: 6 entries (Aujourd'hui · Journal · Menu · Recettes · Courses · Congélateur) + Recipe Builder (`ChefHat`) and Dashboard icons at the bottom for admins, then the active profile badge, « Nouveautés », « Donner mon avis » (`FeedbackButton`, orange dot on an unread reply) and the « Réglages » link (⚙), rendered in `Layout.tsx`.
 
 ## Public assets
 

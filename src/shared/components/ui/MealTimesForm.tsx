@@ -3,23 +3,21 @@ import { MealTimeRange, MealTimes, DEFAULT_MEAL_TIMES } from '../../../core/doma
 import { MEAL_SLOTS } from '../../../core/domain/planningConfig';
 import { SLOT_LABELS } from '../../../core/domain/slotLabels';
 import { mealTimesErrors, withMealTime } from '../../../core/logic/planning/mealTimeLogic';
-import { Sheet } from '../../../shared/components/ui/Sheet';
 
-export interface MealTimesSheetProps {
+export interface MealTimesFormProps {
     times: MealTimes;
     onSave: (times: MealTimes) => void;
-    onClose: () => void;
 }
 
 const FIELDS: readonly (keyof MealTimeRange)[] = ['start', 'end'];
 const INPUT = 'w-24 px-2 py-1.5 bg-surface border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:border-orange-400 focus:ring-1 focus:ring-orange-400 scheme-light dark:scheme-dark';
 
-export const MealTimesSheet = ({ times, onSave, onClose }: MealTimesSheetProps) => {
+export const MealTimesForm = ({ times, onSave }: MealTimesFormProps) => {
     const [draft, setDraft] = useState(times);
     const errors = mealTimesErrors(draft);
 
     return (
-        <Sheet title="Horaires des repas" subtitle="Un repas passe en gris une fois son heure de fin passée. Enregistré sur cet appareil." onClose={onClose}>
+        <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
                 {MEAL_SLOTS.map((def) => (
                     <div key={def.id} className="flex items-center justify-between gap-3">
@@ -53,12 +51,12 @@ export const MealTimesSheet = ({ times, onSave, onClose }: MealTimesSheetProps) 
                 <button
                     type="button"
                     disabled={errors.length > 0}
-                    onClick={() => { onSave(draft); onClose(); }}
+                    onClick={() => onSave(draft)}
                     className="py-3 rounded-2xl bg-orange-500 text-white font-bold disabled:opacity-50"
                 >
                     Enregistrer
                 </button>
             </div>
-        </Sheet>
+        </div>
     );
 };

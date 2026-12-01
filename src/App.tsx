@@ -20,6 +20,7 @@ const PlanningModule = lazy(() => import('./features/planning/PlanningModule').t
 const ShoppingModule = lazy(() => import('./features/shopping/ShoppingModule').then(({ ShoppingModule: m }) => ({ default: m })));
 const FreezerModule = lazy(() => import('./features/freezer/FreezerModule').then(({ FreezerModule: m }) => ({ default: m })));
 const RecipeBuilderModule = lazy(() => import('./features/recipeBuilder/RecipeBuilderModule').then(({ RecipeBuilderModule: m }) => ({ default: m })));
+const SettingsModule = lazy(() => import('./features/settings/SettingsModule').then(({ SettingsModule: m }) => ({ default: m })));
 const DashboardModule = lazy(() => import('./features/dashboard/DashboardModule').then(({ DashboardModule: m }) => ({ default: m })));
 
 function App() {
@@ -65,6 +66,8 @@ function App() {
                 <Route path="/shopping" element={<ShoppingModule />} />
                 <Route path="/household" element={<Navigate to="/shopping" replace />} />
                 <Route path="/freezer" element={<FreezerModule />} />
+                <Route path="/settings" element={<SettingsModule />} />
+                <Route path="/settings/:section" element={<SettingsModule />} />
                 {isAdmin && <Route path="/recipe-builder" element={<RecipeBuilderModule />} />}
                 {isAdmin && <Route path="/dashboard" element={<DashboardModule />} />}
                 <Route path="*" element={<Navigate to="/today" replace />} />

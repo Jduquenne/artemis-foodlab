@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Clock } from 'lucide-react';
 import { formatMealTime, isMealOver } from '../../../core/logic/planning/mealTimeLogic';
 import { useMealTimesStore } from '../../../shared/store/useMealTimesStore';
-import { MealTimesSheet } from './MealTimesSheet';
+import { MealTimesSheet } from '../../../shared/components/ui/MealTimesSheet';
 import { SLOT_LABELS } from '../../../core/domain/slotLabels';
 import { TodayMeal } from '../../../core/logic/planning/todayLogic';
 import { buildRecipeDetailUrl } from '../../../core/logic/recipe/recipeScalingLogic';

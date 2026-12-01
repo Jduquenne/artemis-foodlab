@@ -2,12 +2,12 @@ import { lazy, Suspense, useState } from 'react';
 import { ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { SidebarLink } from './SidebarLink';
-import { BarChart3, ChefHat } from 'lucide-react';
+import { BarChart3, ChefHat, Settings } from 'lucide-react';
 import { SidebarLogo } from './SidebarLogo';
 import { SidebarNav } from './SidebarNav';
-import { SettingsPopover } from './SettingsPopover';
 import { ProfileQuickSwitch } from './ProfileQuickSwitch';
 import { NewsButton } from './NewsButton';
+import { FeedbackButton } from './FeedbackButton';
 import { DemoBanner } from './DemoBanner';
 import { useNewsStore } from '../../store/useNewsStore';
 import { useIsAdmin } from '../../hooks/useIsAdmin';
@@ -47,7 +47,8 @@ export const Layout = ({ children }: { children: ReactNode }) => {
           )}
           <ProfileQuickSwitch />
           <NewsButton hasNew={hasNew} onOpen={handleOpenNews} />
-          <SettingsPopover />
+          <FeedbackButton />
+          <SidebarLink to="/settings" label="Réglages" icon={<Settings className="w-5 h-5" />} active={location.pathname.startsWith('/settings')} />
         </div>
       </aside>
 

@@ -11,6 +11,7 @@ import {
   toggleMealLock,
 } from "../../core/logic/menuGenerator/menuPreviewLogic";
 import { plannedEntries } from "../../core/logic/menuGenerator/menuWriteLogic";
+import { plannedCountsOf } from "../../core/logic/menuGenerator/repertoireLogic";
 import { buildPeriodDays, periodWeeks } from "../../core/logic/menuGenerator/periodLogic";
 import { getCategories } from "../../core/services/freezerService";
 import { bulkAddPlanningItems, getWeekSlots, syncWeekFromApi } from "../../core/services/planningService";
@@ -30,6 +31,7 @@ export interface MenuGeneratorContext {
   existing: Record<string, string[]>;
   existingDesserts: Record<string, string[]>;
   weeksSinceEaten: Record<string, number>;
+  plannedCounts: Record<string, number>;
   freezer: FreezerBatchStock[];
   frozenFoodIds: string[];
 }
@@ -56,6 +58,7 @@ async function loadGeneratorContext(settings: MenuGeneratorSettings): Promise<Me
     existing: existingMealsByKey(slots, days),
     existingDesserts: existingDessertsByKey(slots, days),
     weeksSinceEaten: weeksSinceEatenMap(usage, new Date()),
+    plannedCounts: plannedCountsOf(usage),
     freezer: freezerBatchStocks(freezerCategories),
     frozenFoodIds: [...getFoodIdsInFreezer(freezerCategories)],
   };
@@ -90,6 +93,7 @@ export function useMenuGenerator() {
       macros,
       kcalTarget: activeProfile?.kcalTarget ?? null,
       weeksSinceEaten: context.weeksSinceEaten,
+      plannedCounts: context.plannedCounts,
       existing: context.existing,
       existingDesserts: context.existingDesserts,
       fixed,

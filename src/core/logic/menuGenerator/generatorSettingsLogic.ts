@@ -7,6 +7,7 @@ import {
   DessertPick,
   DessertRule,
   DietFilter,
+  DiscoveryLevel,
   FoodList,
   NUTRIENT_KEYS,
   NutrientRange,
@@ -42,6 +43,12 @@ export const DIET_OPTIONS: { id: DietFilter; label: string }[] = [
   { id: "vegetarian", label: "Végétarien" },
 ];
 
+export const DISCOVERY_OPTIONS: { id: DiscoveryLevel; label: string }[] = [
+  { id: "none", label: "Aucune" },
+  { id: "one", label: "1 / semaine" },
+  { id: "two", label: "2 / semaine" },
+];
+
 export const SEASON_OPTIONS: { id: SeasonMode; label: string }[] = [
   { id: "preferred", label: "De préférence" },
   { id: "strict", label: "Uniquement" },
@@ -64,6 +71,7 @@ export function defaultGeneratorSettings(startDate: string): MenuGeneratorSettin
     preferredFoods: [],
     season: "preferred",
     useFreezer: true,
+    discoveries: "one",
     habits: [],
     quotas: [],
     foodLists: [],
@@ -401,6 +409,7 @@ export function restoreGeneratorSettings(saved: Partial<SavedGeneratorSettings> 
     excludedFoodIds: Array.isArray(saved.excludedFoodIds) ? saved.excludedFoodIds.filter((id) => typeof id === "string") : [],
     preferredFoods: restorePreferredFoods(saved.preferredFoods),
     useFreezer: typeof saved.useFreezer === "boolean" ? saved.useFreezer : defaults.useFreezer,
+    discoveries: oneOf(saved.discoveries, DISCOVERY_OPTIONS, defaults.discoveries),
     habits: restoreHabits(saved.habits),
     quotas: restoreQuotas(saved.quotas),
     foodLists: restoreFoodLists(saved.foodLists),

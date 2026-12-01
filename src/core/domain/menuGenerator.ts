@@ -134,6 +134,10 @@ export interface DessertRule {
   items: DessertPick[];
 }
 
+export type DiscoveryLevel = "none" | "one" | "two";
+
+export const DISCOVERIES_PER_WEEK: Record<DiscoveryLevel, number> = { none: 0, one: 1, two: 2 };
+
 export interface MenuGeneratorSettings {
   startDate: string;
   endDate: string;
@@ -143,6 +147,7 @@ export interface MenuGeneratorSettings {
   preferredFoods: PreferredFood[];
   season: SeasonMode;
   useFreezer: boolean;
+  discoveries: DiscoveryLevel;
   habits: HabitRule[];
   quotas: WeeklyQuota[];
   foodLists: FoodList[];
@@ -185,7 +190,8 @@ export type MealReasonKind =
   | "kcal"
   | "repeat"
   | "empty"
-  | "kept";
+  | "kept"
+  | "discovery";
 
 export interface MealReason {
   kind: MealReasonKind;

@@ -1,6 +1,6 @@
-import { CalendarRange, Leaf, Salad, Snowflake, UtensilsCrossed } from "lucide-react";
+import { CalendarRange, Compass, Leaf, Salad, Snowflake, UtensilsCrossed } from "lucide-react";
 import { GENERATED_SLOTS, GENERATED_SLOT_LABELS, MAX_GENERATION_DAYS, MIN_GENERATION_DAYS, MenuGeneratorSettings } from "../../../../core/domain/menuGenerator";
-import { DIET_OPTIONS, SEASON_OPTIONS, toggleGeneratedSlot } from "../../../../core/logic/menuGenerator/generatorSettingsLogic";
+import { DIET_OPTIONS, DISCOVERY_OPTIONS, SEASON_OPTIONS, toggleGeneratedSlot } from "../../../../core/logic/menuGenerator/generatorSettingsLogic";
 import { periodLength } from "../../../../core/logic/menuGenerator/periodLogic";
 import { ChoicePills } from "./ChoicePills";
 import { SegmentedControl } from "./SegmentedControl";
@@ -47,6 +47,14 @@ export const GeneralSettingsPanel = ({ settings, disabled, onPatch }: GeneralSet
           onToggle={(slot) => onPatch({ slots: toggleGeneratedSlot(settings.slots, slot) })}
           disabled={disabled}
         />
+      </SettingsCard>
+
+      <SettingsCard
+        icon={Compass}
+        title="Découvertes"
+        description="Les repas viennent d'abord de ton répertoire (plats déjà planifiés et favoris). Une découverte est un plat jamais planifié chez toi."
+      >
+        <SegmentedControl options={DISCOVERY_OPTIONS} value={settings.discoveries} onChange={(discoveries) => onPatch({ discoveries })} disabled={disabled} ariaLabel="Découvertes" />
       </SettingsCard>
 
       <SettingsCard icon={Salad} title="Régime" description="S'applique à tous les repas générés.">

@@ -37,6 +37,7 @@ import {
   recipeNutrients,
 } from "./dayNutritionLogic";
 import { assignToRandomSlots, createFoodIndex, preferredFoodReason } from "./preferredFoodLogic";
+import { assignDiscoverySlots, repertoireOf, scopeToRepertoire } from "./repertoireLogic";
 import {
   QuotaBlock,
   assignQuotaSlots,
@@ -59,6 +60,7 @@ export interface MenuEngineInput {
   macros: Record<string, Macronutrients>;
   kcalTarget: number | null;
   weeksSinceEaten: Record<string, number>;
+  plannedCounts: Record<string, number>;
   existing: Record<string, string[]>;
   existingDesserts: Record<string, string[]>;
   fixed: Record<string, FixedMeal>;
@@ -239,6 +241,14 @@ export function generateMenu(input: MenuEngineInput): MenuGenerationResult {
   });
   const dayCountOf = (blockKey: string) => quotaBlocks.find((block) => block.blockKey === blockKey)?.dayCount ?? 0;
   const quotaBySlot = assignQuotaSlots(quotas, quotaBlocks, knownCounts, new Set(Object.keys(preferredFoodBySlot)), matcher, random);
+  const repertoire = repertoireOf(input.plannedCounts, settings.favoriteRecipeCodes);
+  const discoverySlots = assignDiscoverySlots(
+    quotaBlocks,
+    settings.discoveries,
+    repertoire,
+    new Set([...Object.keys(preferredFoodBySlot), ...Object.keys(quotaBySlot)]),
+    random,
+  );
   const forcedQuotaIds = new Map<string, Set<string>>(
     sequence
       .filter(({ key }) => !isKept(key) && !fixedOf(key) && !reservations[key] && !habitsOf(key).noMeal)
@@ -264,6 +274,7 @@ export function generateMenu(input: MenuEngineInput): MenuGenerationResult {
 
   const meals: GeneratedMeal[] = [];
   const warnings: string[] = [...oneMealWarnings];
+  if (repertoire.size === 0) warnings.push("Aucun plat planifié jusqu'ici : les propositions viennent de tout le catalogue.");
   if (dayLimitsActive && dayLimits.mode === "strict") {
     const withoutData = new Set([...candidatesBySlot.values()].flat().filter((recipe) => !nutrientsOf(recipe.code)).map((recipe) => recipe.code));
     if (withoutData.size > 0) {
@@ -439,8 +450,9 @@ export function generateMenu(input: MenuEngineInput): MenuGenerationResult {
       ? foodEligible.filter((recipe) => countsForQuota(recipe, pendingQuota, matcher, pendingFoods))
       : [];
     const eligible = quotaPool.length > 0 ? quotaPool : foodEligible;
-    const fresh = eligible.filter((recipe) => !used.has(recipe.code));
-    const pool = fresh.length > 0 ? fresh : eligible;
+    const scope = scopeToRepertoire(eligible, repertoire, discoverySlots.has(key), used);
+    const fresh = scope.pool.filter((recipe) => !used.has(recipe.code));
+    const pool = fresh.length > 0 ? fresh : scope.pool;
     const context = {
       catalogue,
       macros: input.macros,
@@ -512,7 +524,10 @@ export function generateMenu(input: MenuEngineInput): MenuGenerationResult {
     }
 
     used.add(choice.recipe.code);
-    const reasons = fresh.length > 0 ? choice.reasons : [{ kind: "repeat", label: "Répétée faute d'autre recette" } satisfies MealReason, ...choice.reasons];
+    const scopeReasons = scope.reason ? [scope.reason] : [];
+    const reasons = fresh.length > 0
+      ? [...scopeReasons, ...choice.reasons]
+      : [{ kind: "repeat", label: "Répétée faute d'autre recette" } satisfies MealReason, ...scopeReasons, ...choice.reasons];
     place({ key, day, slot, kind: "recipe", recipeCode: choice.recipe.code, locked: false, dessertCodes: [], reasons }, choice.recipe.categoryId);
   }
   const dessertPool = dessertCandidates(catalogue, settings.excludedFoodIds, settings.bannedRecipeCodes);

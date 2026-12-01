@@ -28,7 +28,7 @@ export interface PreviewWeek {
   columns: PreviewColumn[];
 }
 
-const BADGE_KINDS: readonly MealReasonKind[] = ["freezer", "preferred", "habit", "quota", "favorite", "offSeason", "repeat", "recent", "season"];
+const BADGE_KINDS: readonly MealReasonKind[] = ["freezer", "discovery", "preferred", "habit", "quota", "favorite", "offSeason", "repeat", "recent", "season"];
 
 const MAX_BADGES = 2;
 

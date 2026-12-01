@@ -60,7 +60,7 @@ function kcalScore(kcal: number | undefined, target: number | null, advanced: Ad
 
 function historyScore(weeks: number | undefined, advanced: AdvancedSettings): CandidateScore {
   const off = advanced.repeatMode === "off";
-  if (weeks === undefined) return { score: off ? 0 : 0.5, reasons: [{ kind: "history", label: "Jamais planifiée" }] };
+  if (weeks === undefined) return { score: 0, reasons: [{ kind: "history", label: "Jamais planifiée" }] };
   if (weeks <= 1) {
     const label = weeks <= 0 ? "Déjà planifiée cette semaine" : "Planifiée la semaine dernière";
     return { score: off ? 0 : -4, reasons: [{ kind: "recent", label }] };

@@ -16,6 +16,14 @@ Entries before 2026-10-07 were migrated from the former agent memory and `CLAUDE
 
 ---
 
+## 2026-12-01 — Generator rework, step 1a: repertoire first (D-054, v6.172.0)
+- Owner: the generator is not used (too complicated, too many unsuitable meals even with rules, unclear conflict messages); every rule is useful but there are too many and some are not respected. Plan validated: lot 1 engine (1a repertoire, 1b priorities instead of an additive score + rules report), lot 2 exact explanations and one-tap relax (#102), lot 3 one screen with one « Règles du foyer » list (#101). #107 cancelled by the owner (bench deleted).
+- Diagnosis (code): candidates = whole catalogue, +0.5 for never-planned recipes; about ten small additive scores (« de préférence » rules ±3 drowned by season / history / kcal), random pick within 1 point of the best; greedy slot-by-slot fill; empty-meal messages blame the last strict filter in a fixed order, list every strict habit together, never name diet / excluded foods / banned recipes / strict season.
+- Done: `repertoireLogic.ts`, setting « Découvertes » (Aucune / 1 / 2 par semaine, default 1) in « Période et repas », engine scope after every filter, reasons `discovery`, novelty bonus removed. Logic checked with a script on the edge cases (normal meal, discovery meal, repertoire all used, everything used, empty repertoire, only outside recipes, prorating, one discovery per day first).
+- Verified: tsc + lint, golden-rule greps (one pre-existing `!== undefined` in `menuEngineLogic.ts`); no browser check.
+- Test (admin, Menu › Générer): with your history, most meals are dishes you already planned; 1 meal per week shows the compass « Découverte »; « Aucune » → none; « 2 / semaine » → two, on different days; a strict habit that no repertoire dish matches → a dish from the catalogue with « Hors de ton répertoire »; « Autre proposition » keeps the behaviour.
+- Next: step 1b (priorities + rules report).
+
 ## 2026-12-01 — One account button in the sidebar (v6.171.2)
 - Owner: the profile badge looked out of place in the middle of the sidebar buttons, the sidebar was far too crowded. Owner choice: one « moi » button (Slack / Linear / Notion pattern).
 - Done: `SidebarAccountMenu` (active profile initial and colour, red dot on unread news or feedback reply: owner wanted it visible, orange was lost on an orange profile) with « Profil actif » (2+ profiles), Nouveautés, Donner mon avis (current screen as area), Réglages. Admin icons grouped above it with a separator. Removed: `ProfileQuickSwitch`, `NewsButton`, `FeedbackButton`, the ⚙ link; news modal state left `Layout`.

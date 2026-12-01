@@ -5,6 +5,7 @@ import { useTheme } from "../../../shared/hooks/useTheme";
 import { useMealTimesStore } from "../../../shared/store/useMealTimesStore";
 import { useNotificationStore } from "../../../shared/store/useNotificationStore";
 import { SettingsField } from "./SettingsField";
+import { SettingsPanelBody } from "./SettingsPanelBody";
 import { SettingsSegmented } from "./SettingsSegmented";
 
 const THEME_OPTIONS: readonly { id: Theme; label: string }[] = [
@@ -23,7 +24,7 @@ export const DisplayPanel = () => {
   };
 
   return (
-    <div className="p-5 flex flex-col gap-6 max-w-xl">
+    <SettingsPanelBody>
       <SettingsField label="Thème">
         <SettingsSegmented options={THEME_OPTIONS} value={theme} onChange={(next) => { if (next !== theme) toggle(); }} ariaLabel="Thème" />
       </SettingsField>
@@ -35,6 +36,6 @@ export const DisplayPanel = () => {
         </div>
         <MealTimesForm times={times} onSave={saveTimes} />
       </div>
-    </div>
+    </SettingsPanelBody>
   );
 };

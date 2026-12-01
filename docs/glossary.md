@@ -6,7 +6,7 @@ Domain terms whose meaning is not obvious from the code. UI labels are French; c
 |---|---|
 | **Account / foyer** | One login = one household. Holds planning, shopping, household, freezer (shared by its members). |
 | **Profile** (« Profils ») | One person of the household, without credentials (max 3). Holds targets and journal overrides. Not to be confused with `displayName`. |
-| **`displayName`** | Name of the **account** (edited in `AccountModal`), display only. |
+| **`displayName`** | Name of the **account** (edited in Réglages › Mon compte, `AccountPanel`), display only. |
 | **`freezerName`** | Display name of the account's freezer. |
 | **Persons / portions / parts** | Planning `persons` ≡ recipe portions (`persons / defaultPortions` is the scale factor). « Parts » in the UI. |
 | **Removed ingredient** (« retiré pendant la préparation », `removed`) | Recipe line linked to a food that is thrown away during the preparation (whey of a drained yogurt): positive quantity, subtracted from the recipe macros and weight, never bought (D-048). |

@@ -1,5 +1,6 @@
 import { useNotificationSettingsStore } from "../../../shared/store/useNotificationSettingsStore";
 import { SettingsField } from "./SettingsField";
+import { SettingsPanelBody } from "./SettingsPanelBody";
 import { SettingsSwitch } from "./SettingsSwitch";
 
 export const NotificationsPanel = () => {
@@ -7,10 +8,10 @@ export const NotificationsPanel = () => {
   const setVersionCheckEnabled = useNotificationSettingsStore((s) => s.setVersionCheckEnabled);
 
   return (
-    <div className="p-5 flex flex-col max-w-xl">
+    <SettingsPanelBody>
       <SettingsField label="Mise à jour disponible" description="Vérification toutes les 15 minutes.">
         <SettingsSwitch enabled={versionCheckEnabled} onChange={setVersionCheckEnabled} ariaLabel="Mise à jour disponible" />
       </SettingsField>
-    </div>
+    </SettingsPanelBody>
   );
 };

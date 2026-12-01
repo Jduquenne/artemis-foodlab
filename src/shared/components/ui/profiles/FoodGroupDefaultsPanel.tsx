@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ChevronLeft, X } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { Profile } from "../../../../core/domain/profile";
 import { foodGroupsWithFoods } from "../../../../core/logic/foodGroup/foodChoiceLogic";
 import { definedFoodGroupIds, foodGroupDefaultSections } from "../../../../core/logic/foodGroup/foodGroupDefaultsLogic";
@@ -15,10 +15,9 @@ import { ProfileDot } from "./ProfileDot";
 export interface FoodGroupDefaultsPanelProps {
   profiles: Profile[];
   onBack: () => void;
-  onClose: () => void;
 }
 
-export const FoodGroupDefaultsPanel = ({ profiles, onBack, onClose }: FoodGroupDefaultsPanelProps) => {
+export const FoodGroupDefaultsPanel = ({ profiles, onBack }: FoodGroupDefaultsPanelProps) => {
   const activeProfileId = useProfileStore((s) => s.activeProfileId);
   const groups = useFoodGroupsSnapshot();
   const foods = useFoodsSnapshot();
@@ -56,13 +55,6 @@ export const FoodGroupDefaultsPanel = ({ profiles, onBack, onClose }: FoodGroupD
             Pour les accompagnements et les ingrédients au choix quand le repas planifié ne précise rien.
           </p>
         </div>
-        <button
-          onClick={onClose}
-          aria-label="Fermer"
-          className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-muted transition-colors"
-        >
-          <X className="w-4 h-4" />
-        </button>
       </div>
 
       <div className="px-5 pt-3 pb-3 flex flex-col gap-3 border-b border-slate-100 shrink-0">

@@ -39,6 +39,11 @@ export type ConsolidatedIngredient = MealShoppingLine | ExtraShoppingLine;
 
 export type ShoppingView = "all" | "toBuy";
 
+export interface ShoppingRowMarks {
+  place: ShoppingPlaceMark | null;
+  freezer: ReadonlyMap<string, string>;
+}
+
 export interface ShoppingPlaceMark {
   name: string;
   keys: ReadonlySet<string>;

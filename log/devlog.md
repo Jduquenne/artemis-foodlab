@@ -16,11 +16,12 @@ Entries before 2026-10-07 were migrated from the former agent memory and `CLAUDE
 
 ---
 
-## 2026-12-14 — Quick wins from user feedback: #110, #111 (v6.174.3, v6.175.0)
+## 2026-12-14 — Quick wins from user feedback: #110, #111, #112 (v6.174.3 to v6.176.0)
 - Done: #110 Recipe Builder desktop row: the read-only food category is no longer shown (still in the mobile drawer; free-text lines keep their category select, D-047); the preparation select (« Découpe ») is narrower (w-20) and muted.
 - Verified: tsc + lint; no browser check (to test with `npm run dev`: Recipe Builder on desktop, a food line, a free-text line, a base line).
-- Next: #111 place marker on the « Partout » list, #112 freezer category in the shopping list.
 - Done (v6.175.0): #111 on the « Partout » filter, lines and extras flagged for the particular place show an orange pill (pin + place name) before the quantity; nothing on the place / « Ailleurs » filters nor in « Par repas ». Verified: tsc + lint; no browser check (to test: account with a place name, flag an item in its detail sheet, « Partout » shows the pill, the place filter does not; an extra flagged in « Articles du quotidien »; dark mode; long place name truncated on phone).
+- Done (v6.176.0): #112 a line whose food has bags in the freezer (same unit) shows a cyan pill with the freezer category names (e.g. « Appart »); each bag of the detail sheet shows its category. Verified: tsc + lint; no browser check (to test: food with bags in two categories → « Appart, Cave »; bag in another unit → no pill; detail sheet bags; dark mode; phone row with both pills).
+- Next: #100 (freezer bag with fewer fields) or #116 after asking the user what she means.
 
 ## 2026-12-14 — User feedback issues, stale owner action (docs, v6.174.2)
 - Done: user feedback of 2026-12-02 to 2026-12-04 (Discord) turned into issues #110 to #117 in `dev/issues.json`. Removed the owner action « `git rm --cached .claude/settings.local.json` » from `docs/roadmap.md`: the file has been untracked since `3588efa4` (2026-10-07).

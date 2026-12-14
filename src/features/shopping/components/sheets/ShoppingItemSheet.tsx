@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import { Link2Off, Loader2, Package, Pencil, Trash2 } from 'lucide-react';
 import { RecipeToFix } from '../../../../core/logic/shopping/shoppingUnlinkedLogic';
-import { FreezerBag } from '../../../../core/domain/freezer';
+import { LocatedFreezerBag } from '../../../../core/domain/freezer';
 import { ConsolidatedIngredient, IngredientSource } from '../../../../core/domain/shopping';
 import { groupAndSortSources } from '../../../../core/logic/shopping/shoppingRecipeCards';
 import { shoppingItemSummary } from '../../../../core/logic/shopping/shoppingRowLabel';
@@ -17,7 +17,7 @@ export interface ShoppingItemSheetProps {
     sourceChecked: Set<string>;
     placeName: string | null;
     atPlace: boolean;
-    freezerBags: FreezerBag[];
+    freezerBags: LocatedFreezerBag[];
     selectedBagIds: string[];
     priceSection?: ReactNode;
     onToggleAtPlace: (key: string) => void;

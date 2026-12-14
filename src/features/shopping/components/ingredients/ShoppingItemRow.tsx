@@ -1,4 +1,4 @@
-import { ChevronRight, Loader2, MapPin } from 'lucide-react';
+import { ChevronRight, Loader2, MapPin, Snowflake } from 'lucide-react';
 import { ConsolidatedIngredient } from '../../../../core/domain/shopping';
 import { shoppingRowQuantity } from '../../../../core/logic/shopping/shoppingRowLabel';
 import { useAnyPendingKey } from '../../../../shared/hooks/useAnyPendingKey';
@@ -11,6 +11,7 @@ export interface ShoppingItemRowProps {
     stock: number;
     sourceChecked: Set<string>;
     placeMark: string | null;
+    freezerMark: string | null;
     onToggle: (key: string) => void;
     onOpenDetail: (key: string) => void;
 }
@@ -22,6 +23,7 @@ export const ShoppingItemRow = ({
     stock,
     sourceChecked,
     placeMark,
+    freezerMark,
     onToggle,
     onOpenDetail,
 }: ShoppingItemRowProps) => {
@@ -42,6 +44,12 @@ export const ShoppingItemRow = ({
                 <span className={`flex-1 min-w-0 text-[15px] font-semibold text-slate-900 truncate lg:text-sm ${isDone ? 'line-through' : ''}`}>
                     {item.name}
                 </span>
+                {freezerMark && (
+                    <span title={`Au congélateur : ${freezerMark}`} className="shrink-0 max-w-28 flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-cyan-50 dark:bg-cyan-900/20 text-[11px] font-bold text-cyan-600">
+                        <Snowflake className="w-3 h-3 shrink-0" />
+                        <span className="truncate">{freezerMark}</span>
+                    </span>
+                )}
                 {placeMark && (
                     <span title={`À acheter à ${placeMark}`} className="shrink-0 max-w-28 flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-orange-50 dark:bg-orange-900/20 text-[11px] font-bold text-orange-600">
                         <MapPin className="w-3 h-3 shrink-0" />

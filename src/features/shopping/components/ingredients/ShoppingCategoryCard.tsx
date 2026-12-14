@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
-import { ConsolidatedIngredient, ShoppingPlaceMark } from '../../../../core/domain/shopping';
+import { ConsolidatedIngredient, ShoppingRowMarks } from '../../../../core/domain/shopping';
 import { isLineDone, sortDoneLast } from '../../../../core/logic/shopping/shoppingGrouping';
 import { ShoppingItemRow } from './ShoppingItemRow';
 
@@ -10,7 +10,7 @@ export interface ShoppingCategoryCardProps {
     checked: Set<string>;
     stocks: Record<string, number>;
     sourceChecked: Set<string>;
-    placeMark: ShoppingPlaceMark | null;
+    marks: ShoppingRowMarks;
     onToggle: (key: string) => void;
     onOpenDetail: (key: string) => void;
 }
@@ -21,7 +21,7 @@ export const ShoppingCategoryCard = ({
     checked,
     stocks,
     sourceChecked,
-    placeMark,
+    marks,
     onToggle,
     onOpenDetail,
 }: ShoppingCategoryCardProps) => {
@@ -70,7 +70,8 @@ export const ShoppingCategoryCard = ({
                     isDone={isDone(item)}
                     stock={stocks[item.key] ?? 0}
                     sourceChecked={sourceChecked}
-                    placeMark={placeMark?.keys.has(item.key) ? placeMark.name : null}
+                    placeMark={marks.place?.keys.has(item.key) ? marks.place.name : null}
+                    freezerMark={marks.freezer.get(item.key) ?? null}
                     onToggle={onToggle}
                     onOpenDetail={onOpenDetail}
                 />

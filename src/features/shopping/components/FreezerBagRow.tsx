@@ -1,4 +1,4 @@
-import { FreezerBag } from '../../../core/domain/freezer';
+import { LocatedFreezerBag } from '../../../core/domain/freezer';
 import { pluralizeUnit, formatQty } from '../../../core/logic/unit/unitFormatLogic';
 import { formatBagDate } from '../../../core/utils/dateUtils';
 import { usePendingKey } from '../../../shared/hooks/usePendingKey';
@@ -6,7 +6,7 @@ import { CheckToggleIcon } from '../../../shared/components/ui/CheckToggleIcon';
 import { bagQuantity } from '../../../core/logic/freezer/freezerStockLogic';
 
 export interface FreezerBagRowProps {
-  bag: FreezerBag;
+  bag: LocatedFreezerBag;
   isSelected: boolean;
   onToggleBag?: (bagId: string) => void;
 }
@@ -30,6 +30,8 @@ export const FreezerBagRow = ({ bag, isSelected, onToggleBag }: FreezerBagRowPro
           {formatQty(qty)} {pluralizeUnit(bag.unit, qty)}
         </p>
         <p className="text-xs text-slate-400">
+          <span className="font-semibold text-cyan-600">{bag.categoryName}</span>
+          <span className="mx-1 text-slate-300">·</span>
           {formatBagDate(bag.addedDate)}
           {bag.preparation && <><span className="mx-1 text-slate-300">·</span>{bag.preparation}</>}
         </p>

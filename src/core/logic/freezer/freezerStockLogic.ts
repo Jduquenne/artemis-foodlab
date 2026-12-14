@@ -1,4 +1,4 @@
-import { BatchFreezerItem, FoodFreezerItem, FreezerBag, FreezerCategory, FreezerItem } from "../../domain/freezer";
+import { BatchFreezerItem, FoodFreezerItem, FreezerBag, FreezerCategory, FreezerItem, LocatedFreezerBag } from "../../domain/freezer";
 import { isBatchItem, isFoodItem } from "../../domain/freezerPredicates";
 import { formatQty, pluralizeUnit } from "../unit/unitFormatLogic";
 import { earliestText, groupBy, sumBy } from "../../utils/collectionUtils";
@@ -72,15 +72,21 @@ export function getFoodIdsInFreezer(categories: FreezerCategory[]): Set<string> 
   return ids;
 }
 
-export function getFoodBagsInFreezer(categories: FreezerCategory[]): Map<string, FreezerBag[]> {
-  const linkedFoodItems = flattenFreezerItems(categories).filter(isLinkedFoodItem);
-  const byFood = groupBy(linkedFoodItems, (item) => item.foodId);
-  const result = new Map<string, FreezerBag[]>();
-  for (const [foodId, items] of byFood) {
-    const bags = items.flatMap((item) => item.bags).filter((bag) => bagQuantity(bag) > 0);
-    if (bags.length > 0) result.set(foodId, bags);
+export function getFoodBagsInFreezer(categories: FreezerCategory[]): Map<string, LocatedFreezerBag[]> {
+  const result = new Map<string, LocatedFreezerBag[]>();
+  for (const category of categories) {
+    for (const item of category.items.filter(isLinkedFoodItem)) {
+      const bags = item.bags
+        .filter((bag) => bagQuantity(bag) > 0)
+        .map((bag): LocatedFreezerBag => ({ ...bag, categoryName: category.name }));
+      if (bags.length > 0) result.set(item.foodId, [...(result.get(item.foodId) ?? []), ...bags]);
+    }
   }
   return result;
+}
+
+export function freezerCategoriesLabel(bags: readonly LocatedFreezerBag[]): string {
+  return [...new Set(bags.map((bag) => bag.categoryName))].join(", ");
 }
 
 export function computeFreezerBagSelection(

@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { ChevronDown, ChevronUp, Snowflake } from 'lucide-react';
-import { FreezerBag } from '../../../../core/domain/freezer';
+import { LocatedFreezerBag } from '../../../../core/domain/freezer';
 import { totalBagQuantity } from '../../../../core/logic/freezer/freezerStockLogic';
 import { formatQty, pluralizeUnit } from '../../../../core/logic/unit/unitFormatLogic';
 import { FreezerBagRow } from '../FreezerBagRow';
 
 export interface FreezerBagsSectionProps {
-    bags: FreezerBag[];
+    bags: LocatedFreezerBag[];
     selectedBagIds: string[];
     onToggleBag: (bagId: string) => void;
 }

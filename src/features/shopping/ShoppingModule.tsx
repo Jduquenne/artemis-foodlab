@@ -32,6 +32,7 @@ import { useCustomShoppingCategoryStore } from '../../shared/store/useCustomShop
 import { CategoryOrderModal } from './components/order/CategoryOrderModal';
 import { ColBreakpoint, useColCount } from '../../shared/hooks/useColCount';
 import { useFreezerStock } from '../../shared/hooks/useFreezerStock';
+import { freezerLabelsByItem, itemFreezerBags } from '../../core/logic/shopping/shoppingFreezerLogic';
 import { useShoppingPeriodChecks } from '../../shared/hooks/useShoppingPeriodChecks';
 import { ShoppingAislesView } from './components/ingredients/ShoppingAislesView';
 import { ShoppingMealsView } from './components/meals/ShoppingMealsView';
@@ -194,10 +195,8 @@ export const ShoppingModule = () => {
     const detailItem = detailKey ? displayIngredients?.find((i) => i.key === detailKey) ?? null : null;
     const priceItem = priceEntry ? displayIngredients?.find((i) => i.key === priceEntry.key) ?? null : null;
     const stockItem = stockKey ? displayIngredients?.find((i) => i.key === stockKey) ?? null : null;
-    const detailBags = useMemo(
-        () => (detailItem?.foodId ? foodBags.get(detailItem.foodId)?.filter((b) => b.unit === detailItem.unit) ?? [] : []),
-        [detailItem, foodBags],
-    );
+    const detailBags = useMemo(() => (detailItem ? itemFreezerBags(detailItem, foodBags) : []), [detailItem, foodBags]);
+    const freezerLabels = useMemo(() => freezerLabelsByItem(displayIngredients ?? [], foodBags), [displayIngredients, foodBags]);
 
     const handleToggleFreezerBag = (bagId: string) => {
         if (detailItem) toggleFreezerBag(detailItem.key, bagId, detailBags);
@@ -405,7 +404,7 @@ export const ShoppingModule = () => {
                             stocks={stocks}
                             sourceChecked={sourceChecked}
                             householdItems={shownHouseholdItems}
-                            placeMark={placeName && effectivePlaceFilter === 'all' ? { name: placeName, keys: atPlace } : null}
+                            marks={{ place: placeName && effectivePlaceFilter === 'all' ? { name: placeName, keys: atPlace } : null, freezer: freezerLabels }}
                             onToggle={handleToggleItem}
                             onOpenDetail={setDetailKey}
                             onManageHousehold={() => setShowHousehold(true)}

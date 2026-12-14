@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { HouseholdItem } from '../../../../core/domain/household';
-import { IngredientGroup, ShoppingPlaceMark, ShoppingView } from '../../../../core/domain/shopping';
+import { IngredientGroup, ShoppingRowMarks, ShoppingView } from '../../../../core/domain/shopping';
 import { assignIngredientColumns, splitHouseholdExtrasGroup } from '../../../../core/logic/shopping/shoppingGrouping';
 import { HouseholdShoppingCard } from '../HouseholdShoppingCard';
 import { ShoppingCategoryCard } from './ShoppingCategoryCard';
@@ -14,7 +14,7 @@ export interface ShoppingAislesViewProps {
     stocks: Record<string, number>;
     sourceChecked: Set<string>;
     householdItems: HouseholdItem[];
-    placeMark: ShoppingPlaceMark | null;
+    marks: ShoppingRowMarks;
     onToggle: (key: string) => void;
     onOpenDetail: (key: string) => void;
     onManageHousehold: () => void;
@@ -29,7 +29,7 @@ export const ShoppingAislesView = ({
     stocks,
     sourceChecked,
     householdItems,
-    placeMark,
+    marks,
     onToggle,
     onOpenDetail,
     onManageHousehold,
@@ -47,7 +47,7 @@ export const ShoppingAislesView = ({
             view={view}
             checked={checked}
             sourceChecked={sourceChecked}
-            placeMark={placeMark}
+            marks={marks}
             onToggle={onToggle}
             onOpenDetail={onOpenDetail}
             onManage={onManageHousehold}
@@ -68,7 +68,7 @@ export const ShoppingAislesView = ({
                                 checked={checked}
                                 stocks={stocks}
                                 sourceChecked={sourceChecked}
-                                placeMark={placeMark}
+                                marks={marks}
                                 onToggle={onToggle}
                                 onOpenDetail={onOpenDetail}
                             />

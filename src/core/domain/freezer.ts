@@ -8,6 +8,10 @@ export interface FreezerBag {
   addedDate: string;
 }
 
+export interface LocatedFreezerBag extends FreezerBag {
+  categoryName: string;
+}
+
 export interface FoodFreezerItem {
   id: string;
   type: "food";

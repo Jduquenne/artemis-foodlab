@@ -25,6 +25,7 @@ export function replaceMainRecipe(existing: MealSlot | undefined, at: ParsedSlot
     foodChoices: keepKeys(slot.foodChoices, dessertIds),
     accompanimentChoices: keepKeys(slot.accompanimentChoices, dessertIds),
     baseVersionChoices: keepKeys(slot.baseVersionChoices, dessertIds),
+    frozenBatches: keepKeys(slot.frozenBatches, dessertIds),
   };
 }
 

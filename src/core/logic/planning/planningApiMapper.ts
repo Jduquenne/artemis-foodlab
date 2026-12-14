@@ -1,7 +1,7 @@
 import { AccompanimentChoice } from "../../domain/accompaniment";
 import { BaseVersionChoice, SelectableBaseVersion } from "../../domain/baseVersion";
 import { FoodChoice } from "../../domain/foodGroup";
-import { MealSlot, PlanningItemEntry, SlotType } from "../../domain/planning";
+import { FrozenBatchLink, MealSlot, PlanningItemEntry, SlotType } from "../../domain/planning";
 import { getCodeById, getIdByCode } from "../../catalogue/recipeIdMap";
 import { ParsedSlot, buildSlotId } from "./planningSlotIdLogic";
 import { DragMoveMode, DragMoveRequest } from "./planningDragLogic";
@@ -22,6 +22,7 @@ export interface ApiPlanningSlotItem {
   foodChoices?: FoodChoice[];
   accompanimentChoices?: AccompanimentChoice[];
   baseVersionChoices?: ApiBaseVersionChoice[];
+  frozenBatch: FrozenBatchLink | null;
 }
 
 export interface ApiSlotItemsBatchResponse {
@@ -66,6 +67,7 @@ export interface SlotItemFields {
   foodChoices?: Record<string, FoodChoice[]>;
   accompanimentChoices?: Record<string, AccompanimentChoice[]>;
   baseVersionChoices?: Record<string, BaseVersionChoice[]>;
+  frozenBatches?: Record<string, FrozenBatchLink>;
   itemApiIds: Record<string, string>;
 }
 
@@ -96,6 +98,7 @@ export function mapApiItemsToSlotFields(items: ApiPlanningSlotItem[]): SlotItemF
   const foodChoices: Record<string, FoodChoice[]> = {};
   const accompanimentChoices: Record<string, AccompanimentChoice[]> = {};
   const baseVersionChoices: Record<string, BaseVersionChoice[]> = {};
+  const frozenBatches: Record<string, FrozenBatchLink> = {};
   const itemApiIds: Record<string, string> = {};
 
   const sorted = [...items].sort((a, b) => a.position - b.position);
@@ -109,6 +112,7 @@ export function mapApiItemsToSlotFields(items: ApiPlanningSlotItem[]): SlotItemF
     if (item.foodChoices && item.foodChoices.length > 0) foodChoices[code] = item.foodChoices;
     if (item.accompanimentChoices && item.accompanimentChoices.length > 0) accompanimentChoices[code] = item.accompanimentChoices;
     if (item.baseVersionChoices && item.baseVersionChoices.length > 0) baseVersionChoices[code] = mapApiBaseVersionChoices(item.baseVersionChoices);
+    if (item.frozenBatch) frozenBatches[code] = { freezerItemId: item.frozenBatch.freezerItemId, quantity: item.frozenBatch.quantity };
   }
 
   return {
@@ -119,6 +123,7 @@ export function mapApiItemsToSlotFields(items: ApiPlanningSlotItem[]): SlotItemF
     foodChoices: Object.keys(foodChoices).length > 0 ? foodChoices : undefined,
     accompanimentChoices: Object.keys(accompanimentChoices).length > 0 ? accompanimentChoices : undefined,
     baseVersionChoices: Object.keys(baseVersionChoices).length > 0 ? baseVersionChoices : undefined,
+    frozenBatches: Object.keys(frozenBatches).length > 0 ? frozenBatches : undefined,
     itemApiIds,
   };
 }
@@ -144,9 +149,14 @@ export interface SlotItemAddPayload {
   foodChoices?: FoodChoice[];
   accompanimentChoices?: AccompanimentChoice[];
   baseVersionChoices?: ApiBaseVersionChoice[];
+  frozenBatch?: FrozenBatchLink;
 }
 
-export interface SlotItemUpdatePayload {
+export interface ApiSlotItemFrozenBatchBody {
+  frozenBatch?: FrozenBatchLink | null;
+}
+
+export interface SlotItemUpdatePayload extends ApiSlotItemFrozenBatchBody {
   id: string;
   personsOverride: number | null;
   gramsOverride: number | null;
@@ -175,6 +185,7 @@ export function buildSlotItemsBatchPayload(diff: SlotDiff): SlotItemsBatchPayloa
       ...(item.foodChoices.length > 0 ? { foodChoices: item.foodChoices } : {}),
       ...(item.accompanimentChoices.length > 0 ? { accompanimentChoices: item.accompanimentChoices } : {}),
       ...(baseVersionChoices.length > 0 ? { baseVersionChoices } : {}),
+      ...(item.frozenBatch ? { frozenBatch: item.frozenBatch } : {}),
     });
   }
   const update = diff.itemsToUpdate.map((u) => ({
@@ -184,6 +195,7 @@ export function buildSlotItemsBatchPayload(diff: SlotDiff): SlotItemsBatchPayloa
     ...(u.foodChoices ? { foodChoices: u.foodChoices } : {}),
     ...(u.accompanimentChoices ? { accompanimentChoices: u.accompanimentChoices } : {}),
     ...(u.baseVersionChoices ? { baseVersionChoices: toApiBaseVersionChoices(u.baseVersionChoices) } : {}),
+    ...(u.frozenBatch.kind === "set" ? { frozenBatch: u.frozenBatch.link } : {}),
   }));
   const remove = diff.itemsToRemoveApiIds;
 

@@ -5,6 +5,11 @@ import { MealType } from "./recipe";
 
 export type SlotType = `${MealType}`;
 
+export interface FrozenBatchLink {
+  freezerItemId: string;
+  quantity: number;
+}
+
 export interface MealSlot {
   id: string;
   apiId?: string;
@@ -21,6 +26,7 @@ export interface MealSlot {
   foodChoices?: Record<string, FoodChoice[]>;
   accompanimentChoices?: Record<string, AccompanimentChoice[]>;
   baseVersionChoices?: Record<string, BaseVersionChoice[]>;
+  frozenBatches?: Record<string, FrozenBatchLink>;
 }
 
 export type DessertMovePreference = "ask" | "move" | "keep";

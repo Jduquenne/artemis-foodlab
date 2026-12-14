@@ -1,5 +1,5 @@
 import { FoodChoice } from "../../domain/foodGroup";
-import { MealSlot } from "../../domain/planning";
+import { FrozenBatchLink, MealSlot } from "../../domain/planning";
 import { AccompanimentChoice } from "../../domain/accompaniment";
 import { BaseVersionChoice } from "../../domain/baseVersion";
 import { sameFoodChoices } from "../foodGroup/foodChoiceLogic";
@@ -14,6 +14,14 @@ export interface ItemToAdd {
   foodChoices: FoodChoice[];
   accompanimentChoices: AccompanimentChoice[];
   baseVersionChoices: BaseVersionChoice[];
+  frozenBatch: FrozenBatchLink | null;
+}
+
+export type FrozenBatchUpdate = { kind: "unchanged" } | { kind: "set"; link: FrozenBatchLink | null };
+
+export function sameFrozenBatch(a: FrozenBatchLink | undefined, b: FrozenBatchLink | undefined): boolean {
+  if (!a || !b) return a === b;
+  return a.freezerItemId === b.freezerItemId && a.quantity === b.quantity;
 }
 
 export interface ItemToUpdate {
@@ -23,6 +31,7 @@ export interface ItemToUpdate {
   foodChoices?: FoodChoice[];
   accompanimentChoices?: AccompanimentChoice[];
   baseVersionChoices?: BaseVersionChoice[];
+  frozenBatch: FrozenBatchUpdate;
 }
 
 export interface SlotDiff {
@@ -50,8 +59,9 @@ export function diffSlotItems(previous: MealSlot | undefined, next: MealSlot): S
     const foodChoices = next.foodChoices?.[code] ?? [];
     const accompanimentChoices = next.accompanimentChoices?.[code] ?? [];
     const baseVersionChoices = next.baseVersionChoices?.[code] ?? [];
+    const frozenBatch = next.frozenBatches?.[code];
     if (!previousSet.has(code)) {
-      itemsToAdd.push({ code, isDessert: nextDessertSet.has(code), personsOverride, gramsOverride, foodChoices, accompanimentChoices, baseVersionChoices });
+      itemsToAdd.push({ code, isDessert: nextDessertSet.has(code), personsOverride, gramsOverride, foodChoices, accompanimentChoices, baseVersionChoices, frozenBatch: frozenBatch ?? null });
       continue;
     }
     const itemApiId = previous?.itemApiIds?.[code];
@@ -61,7 +71,8 @@ export function diffSlotItems(previous: MealSlot | undefined, next: MealSlot): S
     const choicesChanged = !sameFoodChoices(previous?.foodChoices?.[code], foodChoices);
     const accompanimentsChanged = !sameAccompanimentChoices(previous?.accompanimentChoices?.[code], accompanimentChoices);
     const baseVersionsChanged = !sameBaseVersionChoices(previous?.baseVersionChoices?.[code], baseVersionChoices);
-    if (itemApiId && (prevPersons !== personsOverride || prevGrams !== gramsOverride || choicesChanged || accompanimentsChanged || baseVersionsChanged)) {
+    const frozenBatchChanged = !sameFrozenBatch(previous?.frozenBatches?.[code], frozenBatch);
+    if (itemApiId && (prevPersons !== personsOverride || prevGrams !== gramsOverride || choicesChanged || accompanimentsChanged || baseVersionsChanged || frozenBatchChanged)) {
       itemsToUpdate.push({
         itemApiId,
         personsOverride,
@@ -69,6 +80,7 @@ export function diffSlotItems(previous: MealSlot | undefined, next: MealSlot): S
         ...(choicesChanged ? { foodChoices } : {}),
         ...(accompanimentsChanged ? { accompanimentChoices } : {}),
         ...(baseVersionsChanged ? { baseVersionChoices } : {}),
+        frozenBatch: frozenBatchChanged ? { kind: "set", link: frozenBatch ?? null } : { kind: "unchanged" },
       });
     }
   }

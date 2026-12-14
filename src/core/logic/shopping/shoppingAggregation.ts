@@ -5,7 +5,8 @@ import { ingredientFoodId } from "../recipe/ingredientLinkLogic";
 import { RecipeDetails, RecipeKind } from "../../domain/recipe";
 import { MealSlot, ShoppingDay } from "../../domain/planning";
 import { getAllRecipeIds } from "../../domain/recipePredicates";
-import { BaseEntry, IngredientSource, MealShoppingLine, ShoppingCatalogue } from "../../domain/shopping";
+import { BaseEntry, IngredientSource, MealShoppingLine, ShoppingCatalogue, WholeBatchPlan } from "../../domain/shopping";
+import { slotScaleFactor, wholeBatchMultiplier } from "./shoppingScaleLogic";
 import { isoDateFromWeekDay } from "../../utils/dateUtils";
 import { compareByName } from "../../utils/sortUtils";
 import { AccompanimentOption } from "../../domain/accompaniment";
@@ -20,33 +21,6 @@ function cleanRecipeName(name: string): string {
   return name
     .replace(/\s+(ingrédients?|ingredients?|recettes?|recipes?|photo)$/i, "")
     .trim();
-}
-
-function slotScaleFactor(
-  slot: MealSlot,
-  recipeId: string,
-  defaultPortions: number,
-  baseGramsById: Record<string, number>,
-  portionsPerPerson = 1,
-): number {
-  const recipePersonsOverride = slot.recipePersons?.[recipeId];
-  const recipeGramsOverride = slot.recipeQuantities?.[recipeId];
-  const baseGrams = baseGramsById[recipeId];
-  if (recipeGramsOverride !== undefined && baseGrams) {
-    const persons =
-      recipePersonsOverride ?? slot.persons ?? defaultPortions;
-    return (persons * recipeGramsOverride) / (defaultPortions * baseGrams);
-  }
-  if (recipePersonsOverride !== undefined && defaultPortions > 0) {
-    return (recipePersonsOverride * portionsPerPerson) / defaultPortions;
-  }
-  if (slot.persons !== undefined && defaultPortions > 0) {
-    return (slot.persons * portionsPerPerson) / defaultPortions;
-  }
-  if (slot.dessertIds?.includes(recipeId) && defaultPortions > 0) {
-    return portionsPerPerson / defaultPortions;
-  }
-  return 1;
 }
 
 function buildIngredientSource(
@@ -88,6 +62,7 @@ function buildIngredientSource(
 export function aggregateSlots(
   slots: MealSlot[],
   catalogue: ShoppingCatalogue,
+  batchPlans: ReadonlyMap<string, WholeBatchPlan> = new Map(),
 ): MealShoppingLine[] {
   const data = catalogue.recipes;
   const map = new Map<string, MealShoppingLine>();
@@ -147,6 +122,9 @@ export function aggregateSlots(
       const recipeName = cleanRecipeName(details.name);
       const reference = portionsPerPersonOf(details);
       const scaleFactor = slotScaleFactor(slot, recipeId, details.defaultPortions, catalogue.baseGrams, reference);
+      const batchPlan = batchPlans.get(recipeId);
+      const recipeScale = scaleFactor * wholeBatchMultiplier(batchPlan);
+      const recipeSource = (source: IngredientSource): IngredientSource => (batchPlan ? { ...source, batch: batchPlan } : source);
       const choices = slot.foodChoices?.[recipeId] ?? [];
       const baseVersions = slot.baseVersionChoices?.[recipeId];
       const recipes = applyFrozenBases(details, applyBaseVersions(details, data, baseVersions, catalogue.foods), baseVersions);
@@ -155,14 +133,14 @@ export function aggregateSlots(
       );
 
       const addGroupIngredient = (ing: FoodIngredient, choiceShare: number, fromBaseId?: string) => {
-        for (const share of splitGroupIngredient(ing, details.defaultPortions, scaleFactor, catalogue.profiles, choices, choiceShare)) {
+        for (const share of splitGroupIngredient(ing, details.defaultPortions, recipeScale, catalogue.profiles, choices, choiceShare)) {
           const isDefault = share.foodId === ing.foodId;
           const shareIng = isDefault ? ing : { ...ing, foodId: share.foodId, name: catalogue.foods[share.foodId]?.name ?? ing.name };
           const names = share.profileIds.map((id) => catalogue.profiles.find((p) => p.id === id)?.name ?? "");
           addIngredientToMap(
             shareIng,
             share.quantity,
-            buildIngredientSource(slot, recipeId, recipeName, shareIng, share.quantity, fromBaseId, names.filter(Boolean)),
+            recipeSource(buildIngredientSource(slot, recipeId, recipeName, shareIng, share.quantity, fromBaseId, names.filter(Boolean))),
             share.byRecipeDefault,
           );
         }
@@ -232,7 +210,7 @@ export function aggregateSlots(
           const baseRecipe = recipes[ing.baseId];
           if (baseRecipe) {
             const basePortionScale = (basePortionsOf(ing.quantity ?? 1, ing.unit, baseRecipe) ?? 0) / baseRecipe.defaultPortions;
-            const combinedScale = scaleFactor * basePortionScale;
+            const combinedScale = recipeScale * basePortionScale;
             for (const baseIng of baseRecipe.ingredients) {
               if (baseIng.link === "food" && baseIng.foodGroupId !== null) {
                 const dishIng = { ...baseIng, quantity: (baseIng.quantity ?? 0) * basePortionScale };
@@ -242,7 +220,7 @@ export function aggregateSlots(
                 continue;
               }
               const qty = (baseIng.quantity ?? 0) * combinedScale;
-              addIngredientToMap(baseIng, qty, buildIngredientSource(slot, recipeId, recipeName, baseIng, qty, ing.baseId));
+              addIngredientToMap(baseIng, qty, recipeSource(buildIngredientSource(slot, recipeId, recipeName, baseIng, qty, ing.baseId)));
             }
             continue;
           }
@@ -253,8 +231,8 @@ export function aggregateSlots(
           continue;
         }
 
-        const qty = (ing.quantity ?? 0) * scaleFactor;
-        addIngredientToMap(ing, qty, buildIngredientSource(slot, recipeId, recipeName, ing, qty));
+        const qty = (ing.quantity ?? 0) * recipeScale;
+        addIngredientToMap(ing, qty, recipeSource(buildIngredientSource(slot, recipeId, recipeName, ing, qty)));
       }
     }
   }
@@ -269,7 +247,11 @@ export function aggregateSlots(
     .sort(compareByName);
 }
 
-export function aggregateBases(slots: MealSlot[], catalogue: ShoppingCatalogue): BaseEntry[] {
+export function aggregateBases(
+  slots: MealSlot[],
+  catalogue: ShoppingCatalogue,
+  batchPlans: ReadonlyMap<string, WholeBatchPlan> = new Map(),
+): BaseEntry[] {
   const data = catalogue.recipes;
   const map = new Map<string, BaseEntry>();
 
@@ -297,7 +279,7 @@ export function aggregateBases(slots: MealSlot[], catalogue: ShoppingCatalogue):
         if (!baseRecipe) continue;
         const baseVersions = slot.baseVersionChoices?.[recipeId];
         if (isIndustrialChoice(baseVersions, baseRecipe, catalogue.foods) || isFrozenChoice(baseVersions, ing.baseId)) continue;
-        addBase(ing.baseId, baseRecipe, (basePortionsOf(ing.quantity ?? 1, ing.unit, baseRecipe) ?? 0) * scaleFactor, ing.unit === Unit.G ? Unit.PORTION : ing.unit);
+        addBase(ing.baseId, baseRecipe, (basePortionsOf(ing.quantity ?? 1, ing.unit, baseRecipe) ?? 0) * scaleFactor * wholeBatchMultiplier(batchPlans.get(recipeId)), ing.unit === Unit.G ? Unit.PORTION : ing.unit);
       }
 
       const accompaniments = accompanimentsFor(recipeId, catalogue.accompaniments ?? []);

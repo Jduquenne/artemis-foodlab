@@ -4,6 +4,12 @@ import { Food, IngredientCategory } from "./ingredient";
 import { Profile } from "./profile";
 import { RecipeDetails } from "./recipe";
 
+export interface WholeBatchPlan {
+  batches: number;
+  batchPortions: number;
+  plannedPortions: number;
+}
+
 export interface IngredientSource {
   recipeId: string;
   recipeName: string;
@@ -16,6 +22,7 @@ export interface IngredientSource {
   baseQuantity?: number;
   fromBaseId?: string;
   profileNames?: string[];
+  batch?: WholeBatchPlan;
 }
 
 interface ShoppingLineCommon {
@@ -97,6 +104,7 @@ export interface RecipeCard {
   recipeName: string;
   directIngredients: RecipeCardIngredient[];
   baseGroups: RecipeBaseGroup[];
+  batch: WholeBatchPlan | null;
 }
 
 export type IngredientGroup = { key: string; label: string; list: ConsolidatedIngredient[] };

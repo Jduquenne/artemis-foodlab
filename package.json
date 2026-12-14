@@ -1,7 +1,7 @@
 {
   "name": "artemis-foodlab",
   "private": true,
-  "version": "6.181.0",
+  "version": "6.182.0",
   "type": "module",
   "engines": {
     "node": ">=24"

@@ -3,7 +3,8 @@ import { recipeCardMealLabel } from '../../../../core/logic/shopping/shoppingRec
 import { SLOT_LABELS } from '../../../../core/domain/slotLabels';
 import { AsyncImage } from '../../../../shared/components/ui/AsyncImage';
 import { usePlannableSnapshot } from '../../../../shared/hooks/useCatalogueSnapshot';
-import { IngredientSource, RecipeCardIngredient, RecipeBaseGroup } from '../../../../core/domain/shopping';
+import { IngredientSource, RecipeCardIngredient, RecipeBaseGroup, WholeBatchPlan } from '../../../../core/domain/shopping';
+import { wholeBatchLabel } from '../../../../core/logic/shopping/shoppingScaleLogic';
 import { allKeysAtPlace } from '../../../../core/logic/shopping/shoppingPlaceLogic';
 import { buildSourceCheckKey, checkableCardIngredients, isIngChecked } from '../../../../core/logic/shopping/shoppingChecks';
 import { IngredientRow } from './IngredientRow';
@@ -16,6 +17,7 @@ export interface RecipeShoppingCardProps {
     recipeName: string;
     directIngredients: RecipeCardIngredient[];
     baseGroups: RecipeBaseGroup[];
+    batch: WholeBatchPlan | null;
     sourceChecked: Set<string>;
     checkableKeys: ReadonlySet<string>;
     placeName: string | null;
@@ -31,6 +33,7 @@ export const RecipeShoppingCard = ({
     recipeName,
     directIngredients,
     baseGroups,
+    batch,
     sourceChecked,
     checkableKeys,
     placeName,
@@ -74,6 +77,7 @@ export const RecipeShoppingCard = ({
                     <span className="flex flex-col min-w-0">
                         {mealLabel && <span className="text-[10px] font-black uppercase tracking-widest text-orange-600 truncate">{mealLabel}</span>}
                         <span className={`text-base font-black leading-tight truncate ${allCardChecked ? 'line-through text-slate-400' : 'text-slate-900'}`}>{recipeName}</span>
+                        {batch && <span className="text-[11px] font-semibold text-orange-700 dark:text-orange-400 truncate">{wholeBatchLabel(batch)}</span>}
                     </span>
                 </div>
                 <button

@@ -1,6 +1,7 @@
 import { ShoppingDay } from "../domain/planning";
 import { BaseEntry, ConsolidatedIngredient, ShoppingCatalogue } from "../domain/shopping";
 import { aggregateBases, aggregateSlots, groupDaysByWeek } from "../logic/shopping/shoppingAggregation";
+import { wholeBatchPlans } from "../logic/shopping/shoppingScaleLogic";
 import { getWeekSlots } from "./planningService";
 
 async function loadSlotsForDays(days: ShoppingDay[]) {
@@ -16,7 +17,8 @@ export const getShoppingListForDays = async (
   catalogue: ShoppingCatalogue,
 ): Promise<ConsolidatedIngredient[]> => {
   if (days.length === 0) return [];
-  return aggregateSlots(await loadSlotsForDays(days), catalogue);
+  const slots = await loadSlotsForDays(days);
+  return aggregateSlots(slots, catalogue, wholeBatchPlans(slots, catalogue));
 };
 
 export const getBasesForDays = async (
@@ -24,5 +26,6 @@ export const getBasesForDays = async (
   catalogue: ShoppingCatalogue,
 ): Promise<BaseEntry[]> => {
   if (days.length === 0) return [];
-  return aggregateBases(await loadSlotsForDays(days), catalogue);
+  const slots = await loadSlotsForDays(days);
+  return aggregateBases(slots, catalogue, wholeBatchPlans(slots, catalogue));
 };

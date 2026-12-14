@@ -96,7 +96,7 @@ export const SourceGroupRow = ({ ingredientKey, group, sourceChecked, onToggleSo
               <span className="text-slate-500 font-semibold">{src.profileNames.join(", ")}</span>
             </>
           )}
-          {src.persons !== undefined && src.baseQuantity !== undefined && (
+          {!src.batch && src.persons !== undefined && src.baseQuantity !== undefined && (
             <>
               <span className="mx-1 text-slate-300">·</span>
               <span className="text-slate-500 font-semibold">×{src.persons}</span>

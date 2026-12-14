@@ -1,5 +1,5 @@
 import { RecipeDetails, RecipeKind } from "../../domain/recipe";
-import { BaseEntry, ConsolidatedIngredient, IngredientSource, RecipeCard, RecipeCardIngredient } from "../../domain/shopping";
+import { BaseEntry, ConsolidatedIngredient, IngredientSource, RecipeCard, RecipeCardIngredient, WholeBatchPlan } from "../../domain/shopping";
 import { compareByName, compareText } from "../../utils/sortUtils";
 import { earliestText } from "../../utils/collectionUtils";
 
@@ -33,6 +33,7 @@ function accumulateIngredient(
 interface RecipeCardAccumulator {
   recipeId: string;
   recipeName: string;
+  batch: WholeBatchPlan | null;
   directIngs: Map<string, RecipeCardIngredient>;
   baseGroups: Map<string, { baseId: string; baseName: string; ings: Map<string, RecipeCardIngredient> }>;
 }
@@ -47,7 +48,7 @@ export function buildRecipeCards(
     for (const source of ing.sources) {
       let recipe = recipeMap.get(source.recipeId);
       if (!recipe) {
-        recipe = { recipeId: source.recipeId, recipeName: source.recipeName, directIngs: new Map(), baseGroups: new Map() };
+        recipe = { recipeId: source.recipeId, recipeName: source.recipeName, batch: source.batch ?? null, directIngs: new Map(), baseGroups: new Map() };
         recipeMap.set(source.recipeId, recipe);
       }
       if (!source.fromBaseId) {
@@ -68,6 +69,7 @@ export function buildRecipeCards(
     .map((r) => ({
       recipeId: r.recipeId,
       recipeName: r.recipeName,
+      batch: r.batch,
       directIngredients: Array.from(r.directIngs.values()).sort(compareByName),
       baseGroups: Array.from(r.baseGroups.values())
         .map((b) => ({ baseId: b.baseId, baseName: b.baseName, ingredients: Array.from(b.ings.values()).sort(compareByName) }))

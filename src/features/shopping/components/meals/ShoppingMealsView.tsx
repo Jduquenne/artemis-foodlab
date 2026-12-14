@@ -39,6 +39,7 @@ export const ShoppingMealsView = ({ cards, colCount, ...cardProps }: ShoppingMea
                                 recipeName={card.recipeName}
                                 directIngredients={card.directIngredients}
                                 baseGroups={card.baseGroups}
+                                batch={card.batch}
                                 {...cardProps}
                             />
                         </div>

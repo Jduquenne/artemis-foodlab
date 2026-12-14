@@ -29,6 +29,7 @@ export function summarizeBuilderState(state: RecipeBuilderState, categories: Cat
   const options = [
     !isBase && state.isDessert ? "Dessert" : null,
     state.batchCooking ? "Batch cooking" : null,
+    state.kind === RecipeKind.DISH && state.wholeBatchOnly ? "En entier" : null,
     state.isFromBook ? `Livre${state.bookPage ? ` p.${state.bookPage}` : ""}` : null,
   ].filter(Boolean) as string[];
   if (options.length) rows.push({ label: "Options", value: options.join(", ") });

@@ -34,6 +34,7 @@ export interface RecipeBuilderState {
   cookedWeightGrams: number | null;
   isDessert: boolean;
   batchCooking: boolean;
+  wholeBatchOnly: boolean;
   isFromBook: boolean;
   bookPage: number | null;
   ingredients: DraftIngredient[];

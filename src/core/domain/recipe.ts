@@ -46,6 +46,7 @@ export interface RecipeDetails {
   instructions: string | null;
   assets: Partial<Record<RecipeAssetKey, RecipeAsset>>;
   batchCooking?: boolean;
+  wholeBatchOnly?: boolean;
   isDessert?: boolean;
   isFromBook?: boolean;
   bookPage?: number;

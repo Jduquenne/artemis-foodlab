@@ -176,6 +176,16 @@ export const RecipeMetaForm = ({ state, onChange }: RecipeMetaFormProps) => {
           >
             Batch
           </button>
+          {state.kind === RecipeKind.DISH && (
+            <button
+              type="button"
+              onClick={() => onChange({ wholeBatchOnly: !state.wholeBatchOnly })}
+              title="Recette à faire en entier : les courses comptent des fournées complètes"
+              className={chipClass(state.wholeBatchOnly)}
+            >
+              En entier
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onChange({ isFromBook: !state.isFromBook })}

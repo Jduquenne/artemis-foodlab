@@ -16,6 +16,12 @@ Entries before 2026-10-07 were migrated from the former agent memory and `CLAUDE
 
 ---
 
+## 2026-12-14 — Whole-batch recipes, step A (#113, v6.181.0)
+- Framing validated by the owner: (A) shopping rounded up to whole batches, summed over the whole shopping period; (B) leftovers kept as freezer batches linked to later meals (dishes and desserts, API); yogurts in a « Frigo » freezer category until #104. API D-088 `wholeBatchOnly` live on dev only.
+- Done: `wholeBatchOnly` read from the API (tolerant when absent), sent by the Recipe Builder, « En entier » chip in Options (dishes only). No shopping change yet.
+- Verified: tsc + lint; no browser check (to test against the dev API: tick « En entier » on a dessert, save, reopen → still ticked; untick → saved false).
+- Next: step A2, shopping rounded per batch + « Par repas » label. Do not push before D-088 is confirmed in prod.
+
 ## 2026-12-14 — Freezer: add a bag pre-filled from the latest one (#100, v6.180.0)
 - Done: « + » on a food item opens the bag form pre-filled with its most recent bag (quantity, unit, preparation, `latestBagOf` in `freezerStockLogic.ts`); before, only the unit of the first bag was kept. New food form unchanged (already minimal: food, quantity, unit, optional preparation).
 - Also (local, not versioned): Stop hook in `.claude/settings.local.json` plays `Alarm02.wav` at the end of each agent turn (owner request).

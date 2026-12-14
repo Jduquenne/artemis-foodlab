@@ -43,6 +43,7 @@ export const initialRecipeBuilderState = (): RecipeBuilderState => ({
   cookedWeightGrams: null,
   isDessert: false,
   batchCooking: false,
+  wholeBatchOnly: false,
   isFromBook: false,
   bookPage: null,
   ingredients: [],

@@ -35,6 +35,7 @@ export interface ApiRecipe {
   portionsPerPerson?: number;
   cookedWeightGrams: number | null;
   batchCooking: boolean;
+  wholeBatchOnly?: boolean;
   isDessert: boolean;
   isFromBook: boolean;
   bookPage: number | null;
@@ -68,6 +69,7 @@ export interface ApiRecipeInput {
   portionsPerPerson: number;
   cookedWeightGrams: number | null;
   batchCooking: boolean;
+  wholeBatchOnly: boolean;
   isDessert: boolean;
   isFromBook: boolean;
   bookPage: number | null;
@@ -127,6 +129,7 @@ export function mapApiRecipe(api: ApiRecipe, codeByApiId: Map<string, string>): 
     announcedAt: api.announcedAt,
     assets: api.assets,
     batchCooking: api.batchCooking || undefined,
+    wholeBatchOnly: api.wholeBatchOnly || undefined,
     isDessert: api.isDessert || undefined,
     isFromBook: api.isFromBook || undefined,
     bookPage: api.bookPage ?? undefined,

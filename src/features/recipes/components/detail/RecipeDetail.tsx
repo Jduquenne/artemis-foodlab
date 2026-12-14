@@ -4,7 +4,7 @@ import { ArrowLeft, ChevronLeft, ChevronRight, ChefHat, Snowflake } from 'lucide
 import { useFoodsSnapshot, useRecipesSnapshot } from '../../../../shared/hooks/useCatalogueSnapshot';
 import { calculateRecipeMacros } from '../../../../core/logic/nutrition/macroLogic';
 import { getLinkedBases, getCategoryRecipeIds } from '../../../../core/logic/recipe/recipeListLogic';
-import { resolveInitialPortions, scaleRecipeToPortions } from '../../../../core/logic/recipe/recipeScalingLogic';
+import { initialDetailPortions, resolveInitialPortions, scaleRecipeToPortions } from '../../../../core/logic/recipe/recipeScalingLogic';
 import { RecipeToolbar } from './RecipeToolbar';
 import { RecipeCostSheet } from './RecipeCostSheet';
 import { RecipeCookingSheet } from './RecipeCookingSheet';
@@ -23,6 +23,7 @@ import { useModalBack } from '../../../../shared/hooks/useModalBack';
 import { useMediaSrc } from '../../../../shared/hooks/useMediaSrc';
 import { useMediaStore } from '../../../../shared/store/useMediaStore';
 import { mealContextLabel, parseMealContext } from '../../../../core/logic/planning/mealContextLogic';
+import { leftoverPortions } from '../../../../core/logic/freezer/frozenBatchLogic';
 import { CookingModeView } from '../cooking/CookingModeView';
 import { FreezeBatchSheet } from './FreezeBatchSheet';
 import { isBatchCookable } from '../../../../core/domain/recipePredicates';
@@ -57,15 +58,14 @@ export const RecipeDetail = () => {
   const nextId = currentIndex !== -1 && currentIndex < categoryRecipeIds.length - 1 ? categoryRecipeIds[currentIndex + 1] : null;
 
   const [lastRecipeId, setLastRecipeId] = useState(recipeId);
-  const [portions, setPortions] = useState(() =>
-    resolveInitialPortions(recipe?.defaultPortions ?? 1, portionsParam),
-  );
+  const plannedPortions = resolveInitialPortions(recipe?.defaultPortions ?? 1, portionsParam);
+  const [portions, setPortions] = useState(() => initialDetailPortions(recipe, portionsParam, mealContext !== null));
 
   const [openSheet, setOpenSheet] = useState<'cost' | 'cooking' | null>(null);
 
   if (recipeId !== lastRecipeId) {
     setLastRecipeId(recipeId);
-    setPortions(resolveInitialPortions(recipe?.defaultPortions ?? 1, portionsParam));
+    setPortions(initialDetailPortions(recipe, portionsParam, mealContext !== null));
     setOpenSheet(null);
   }
 
@@ -142,6 +142,9 @@ export const RecipeDetail = () => {
           <span className="min-w-0">
             <span className="font-bold text-orange-600">{mealContextLabel(mealContext)}</span>
             <span className="text-slate-500"> · quantités pour {portions} portion{portions > 1 ? 's' : ''}</span>
+            {recipe.wholeBatchOnly && leftoverPortions(portions, plannedPortions) > 0 && (
+              <span className="text-slate-500"> ({plannedPortions} prévue{plannedPortions > 1 ? 's' : ''} · {leftoverPortions(portions, plannedPortions)} en reste)</span>
+            )}
           </span>
           {(isBatchCookable(recipe) || recipe.wholeBatchOnly) && (
             <button type="button" onClick={() => setFreezing(true)} className="ml-auto shrink-0 flex items-center gap-1 text-xs font-bold text-sky-600 hover:text-sky-700">
@@ -227,7 +230,7 @@ export const RecipeDetail = () => {
         </div>
       )}
 
-      {freezing && <FreezeBatchSheet recipe={recipe} portions={portions} onClose={() => setFreezing(false)} />}
+      {freezing && <FreezeBatchSheet recipe={recipe} portions={portions} plannedPortions={plannedPortions} onClose={() => setFreezing(false)} />}
 
       {cooking && (
         <CookingModeView recipe={recipe} portions={portions} instructionsPhotoUrl={instructionsPhotoUrl} onClose={() => setCooking(false)} />

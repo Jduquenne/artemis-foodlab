@@ -18,6 +18,16 @@ export function resolveInitialPortions(defaultPortions: number, portionsParam: s
   return Number.isFinite(parsed) && parsed > 0 ? parsed : defaultPortions;
 }
 
+export function wholeBatchPortions(recipe: Pick<RecipeDetails, "wholeBatchOnly" | "defaultPortions">, planned: number): number {
+  if (recipe.wholeBatchOnly !== true || recipe.defaultPortions <= 0) return planned;
+  return Math.max(1, Math.ceil(roundTo(planned / recipe.defaultPortions, 6))) * recipe.defaultPortions;
+}
+
+export function initialDetailPortions(recipe: RecipeDetails | undefined, portionsParam: string | null, fromMeal: boolean): number {
+  const planned = resolveInitialPortions(recipe?.defaultPortions ?? 1, portionsParam);
+  return recipe && fromMeal ? wholeBatchPortions(recipe, planned) : planned;
+}
+
 export function scaleRecipeToPortions(recipe: RecipeDetails, portions: number): RecipeDetails {
   if (portions <= 0 || recipe.defaultPortions <= 0 || portions === recipe.defaultPortions) return recipe;
   const factor = portions / recipe.defaultPortions;

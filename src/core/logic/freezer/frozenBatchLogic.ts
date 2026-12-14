@@ -65,9 +65,12 @@ export function slotFreezerRecipeIds(batchRecipeIds: ReadonlySet<string> | undef
   return new Set([...(batchRecipeIds ?? []), ...Object.keys(slot?.frozenBatches ?? {})]);
 }
 
-export function suggestedFreezePortions(recipe: RecipeDetails, portions: number): number | null {
-  if (recipe.wholeBatchOnly !== true || recipe.defaultPortions <= 0) return portions;
-  const cooked = Math.max(1, Math.ceil(Math.round((portions / recipe.defaultPortions) * 1e6) / 1e6)) * recipe.defaultPortions;
-  const leftover = Math.round(cooked - portions);
+export function leftoverPortions(cooked: number, planned: number): number {
+  return Math.max(0, Math.round(cooked - planned));
+}
+
+export function suggestedFreezePortions(recipe: RecipeDetails, cooked: number, planned: number): number | null {
+  if (recipe.wholeBatchOnly !== true) return cooked;
+  const leftover = leftoverPortions(cooked, planned);
   return leftover > 0 ? leftover : null;
 }

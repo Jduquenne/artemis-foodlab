@@ -16,17 +16,18 @@ import { useNotificationStore } from '../../../../shared/store/useNotificationSt
 export interface FreezeBatchSheetProps {
     recipe: RecipeDetails;
     portions: number;
+    plannedPortions: number;
     onClose: () => void;
 }
 
 const FIELD = 'w-full px-3 py-2.5 bg-surface border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:border-orange-400 focus:ring-1 focus:ring-orange-400';
 
-export const FreezeBatchSheet = ({ recipe, portions, onClose }: FreezeBatchSheetProps) => {
+export const FreezeBatchSheet = ({ recipe, portions, plannedPortions, onClose }: FreezeBatchSheetProps) => {
     const navigate = useNavigate();
     const categories = useFreezerCategories();
     const [categoryId, setCategoryId] = useState<string | null>(null);
     const [unit, setUnit] = useState<BatchUnit>('portion');
-    const [quantity, setQuantity] = useState<number | null>(() => suggestedFreezePortions(recipe, portions));
+    const [quantity, setQuantity] = useState<number | null>(() => suggestedFreezePortions(recipe, portions, plannedPortions));
     const pendingKey = `freezer-batch-add:${recipe.code}`;
     const pending = usePendingKey(pendingKey);
     const effectiveCategoryId = categoryId ?? categories[0]?.id ?? null;
@@ -43,7 +44,7 @@ export const FreezeBatchSheet = ({ recipe, portions, onClose }: FreezeBatchSheet
     };
 
     return (
-        <Sheet title="Mettre au congélateur" subtitle={recipe.wholeBatchOnly ? `Recette faite en entier : le reste après ${portions} portion${portions > 1 ? 's' : ''} prévue${portions > 1 ? 's' : ''}.` : `Combien de « ${recipe.name} » mets-tu au congélateur ?`} onClose={onClose}>
+        <Sheet title="Mettre au congélateur" subtitle={recipe.wholeBatchOnly ? `Recette faite en entier : le reste après ${plannedPortions} portion${plannedPortions > 1 ? 's' : ''} prévue${plannedPortions > 1 ? 's' : ''}.` : `Combien de « ${recipe.name} » mets-tu au congélateur ?`} onClose={onClose}>
             {categories.length === 0 ? (
                 <div className="flex flex-col gap-3">
                     <p className="text-sm text-slate-500">Crée d'abord une catégorie dans le congélateur.</p>

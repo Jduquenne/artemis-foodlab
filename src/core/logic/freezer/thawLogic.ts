@@ -1,7 +1,9 @@
+import { addDays } from "date-fns";
 import { BatchFreezerItem, FoodFreezerItem, FreezerCategory } from "../../domain/freezer";
 import { isBatchItem, isFoodItem } from "../../domain/freezerPredicates";
 import { isRemovedIngredient } from "../../domain/ingredientPredicates";
 import { MealSlot } from "../../domain/planning";
+import { slotsOfDay } from "../planning/todayLogic";
 import { RecipeDetails } from "../../domain/recipe";
 import { formatBatchQuantity } from "./batchQuantityLogic";
 import { getFoodBagsSummary } from "./freezerStockLogic";
@@ -53,4 +55,18 @@ export function thawReminders(slots: readonly MealSlot[], recipes: Record<string
     .filter((item) => foodRecipes.has(item.foodId))
     .map((item) => ({ kind: "food", key: `food-${item.id}`, name: item.name, amount: getFoodBagsSummary(item), recipeNames: [...(foodRecipes.get(item.foodId) ?? [])] }));
   return [...batchReminders.values(), ...foodReminders];
+}
+
+export interface ThawDay {
+  offset: number;
+  date: Date;
+  reminders: ThawReminder[];
+}
+
+export function upcomingThawDays(from: Date, horizon: number, slots: readonly MealSlot[], recipes: Record<string, RecipeDetails>, categories: readonly FreezerCategory[]): ThawDay[] {
+  return Array.from({ length: horizon }, (_, index) => {
+    const offset = index + 1;
+    const date = addDays(from, offset);
+    return { offset, date, reminders: thawReminders(slotsOfDay(date, slots), recipes, categories) };
+  }).filter((day) => day.reminders.length > 0);
 }

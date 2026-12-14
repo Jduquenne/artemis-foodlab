@@ -3,8 +3,9 @@ import { addDays } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight, ShoppingCart } from 'lucide-react';
 import { weekKeyOf } from '../../core/utils/weekUtils';
-import { plannedMealsOn, slotsOfDay } from '../../core/logic/planning/todayLogic';
-import { thawReminders } from '../../core/logic/freezer/thawLogic';
+import { plannedMealsOn } from '../../core/logic/planning/todayLogic';
+import { upcomingThawDays } from '../../core/logic/freezer/thawLogic';
+import { THAW_HORIZON_DAYS } from '../../core/domain/freezer';
 import { usePlannedWeek } from '../../shared/hooks/usePlannedWeek';
 import { usePlannableSnapshot, useRecipesSnapshot } from '../../shared/hooks/useCatalogueSnapshot';
 import { useFreezerCategories } from '../../shared/hooks/useFreezerCategories';
@@ -23,19 +24,20 @@ export const TodayModule = () => {
     const now = new Date();
     const tomorrow = addDays(now, 1);
     const todayKey = weekKeyOf(now);
-    const tomorrowKey = weekKeyOf(tomorrow);
+    const horizonKey = weekKeyOf(addDays(now, THAW_HORIZON_DAYS));
+    const sameWeek = horizonKey.year === todayKey.year && horizonKey.week === todayKey.week;
     const thisWeek = usePlannedWeek(todayKey.year, todayKey.week);
-    const nextWeek = usePlannedWeek(tomorrowKey.year, tomorrowKey.week);
+    const nextWeek = usePlannedWeek(horizonKey.year, horizonKey.week);
     const items = usePlannableSnapshot();
     const recipes = useRecipesSnapshot();
     const freezer = useFreezerCategories();
     const shoppingDays = useMenuStore((s) => s.shoppingDays);
     const personDefaults = usePersonDefaultsStore((s) => s.defaults);
 
-    const allSlots = useMemo(() => [...thisWeek, ...nextWeek], [thisWeek, nextWeek]);
+    const allSlots = useMemo(() => (sameWeek ? thisWeek : [...thisWeek, ...nextWeek]), [sameWeek, thisWeek, nextWeek]);
     const todayMeals = plannedMealsOn(now, allSlots, items, personDefaults);
     const tomorrowMeals = plannedMealsOn(tomorrow, allSlots, items, personDefaults);
-    const reminders = thawReminders(slotsOfDay(tomorrow, allSlots), recipes, freezer);
+    const thawDays = upcomingThawDays(now, THAW_HORIZON_DAYS, allSlots, recipes, freezer);
 
     return (
         <div className="h-full flex flex-col gap-4 overflow-hidden">
@@ -49,7 +51,7 @@ export const TodayModule = () => {
                 </div>
 
                 <div className="shrink-0 md:shrink md:min-h-0 flex flex-col gap-4 tablet:col-span-2 tablet:grid tablet:grid-cols-2">
-                    <TodayThawCard reminders={reminders} />
+                    <TodayThawCard days={thawDays} />
                     <button
                         type="button"
                         onClick={() => navigate('/shopping')}

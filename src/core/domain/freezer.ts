@@ -44,3 +44,5 @@ export interface FreezerCategory {
   position: number;
   items: FreezerItem[];
 }
+
+export const THAW_HORIZON_DAYS = 3;

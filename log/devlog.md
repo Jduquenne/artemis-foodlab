@@ -16,6 +16,14 @@ Entries before 2026-10-07 were migrated from the former agent memory and `CLAUDE
 
 ---
 
+## 2026-12-14 — Today thaw lot, step 1: next 3 days (#114, v6.177.0)
+- Plan validated by the owner (3 commits, front only): (1) reminders for the next 3 days grouped by day; (2) only what must be taken out (batches + meat, fish, deli, dairy; no fruits and vegetables); (3) « Sorti » button (#115: oldest bag of a food after a confirmation naming it, planned quantity of a batch). Freezer category filter (« Appart ») postponed (owner); per-food thaw delay later (needs the API).
+- Done: `upcomingThawDays` (`thawLogic.ts`, `THAW_HORIZON_DAYS = 3` in `core/domain/freezer.ts`); card « À sortir » with « Pour demain », « Pour <jour> » groups, days without anything hidden; Today loads the week of today + 3 instead of tomorrow's, and only once when it is the same week (fixes a batch listing its recipes twice).
+- Verified: tsc + lint; no browser check (to test: frozen batch linked to a meal in 2 days, a meat in 3 days, across a week change (Friday → Monday), nothing planned → « Rien à décongeler ces 3 prochains jours. »).
+- Next: step 2, filter by food category.
+
+---
+
 ## 2026-12-14 — Quick wins from user feedback: #110, #111, #112 (v6.174.3 to v6.176.0)
 - Done: #110 Recipe Builder desktop row: the read-only food category is no longer shown (still in the mobile drawer; free-text lines keep their category select, D-047); the preparation select (« Découpe ») is narrower (w-20) and muted.
 - Verified: tsc + lint; no browser check (to test with `npm run dev`: Recipe Builder on desktop, a food line, a free-text line, a base line).

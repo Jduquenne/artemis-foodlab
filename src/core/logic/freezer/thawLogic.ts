@@ -1,5 +1,6 @@
 import { addDays } from "date-fns";
-import { BatchFreezerItem, FoodFreezerItem, FreezerCategory } from "../../domain/freezer";
+import { BatchFreezerItem, FoodFreezerItem, FreezerCategory, THAW_FOOD_CATEGORIES } from "../../domain/freezer";
+import { Food } from "../../domain/ingredient";
 import { isBatchItem, isFoodItem } from "../../domain/freezerPredicates";
 import { isRemovedIngredient } from "../../domain/ingredientPredicates";
 import { MealSlot } from "../../domain/planning";
@@ -22,7 +23,12 @@ function collectFoodIds(recipe: RecipeDetails, recipes: Record<string, RecipeDet
   }
 }
 
-export function thawReminders(slots: readonly MealSlot[], recipes: Record<string, RecipeDetails>, categories: readonly FreezerCategory[]): ThawReminder[] {
+function needsThawing(foodId: string, foods: Record<string, Food>): boolean {
+  const category = foods[foodId]?.category;
+  return category === undefined || THAW_FOOD_CATEGORIES.has(category);
+}
+
+export function thawReminders(slots: readonly MealSlot[], recipes: Record<string, RecipeDetails>, catalogueFoods: Record<string, Food>, categories: readonly FreezerCategory[]): ThawReminder[] {
   const items = categories.flatMap((category) => category.items);
   const batches = new Map(items.filter(isBatchItem).map((item): [string, BatchFreezerItem] => [item.id, item]));
   const foods = items.filter(isFoodItem).filter((item): item is FoodFreezerItem & { foodId: string } => !!item.foodId && item.bags.length > 0);
@@ -52,7 +58,7 @@ export function thawReminders(slots: readonly MealSlot[], recipes: Record<string
   }
 
   const foodReminders: ThawReminder[] = foods
-    .filter((item) => foodRecipes.has(item.foodId))
+    .filter((item) => foodRecipes.has(item.foodId) && needsThawing(item.foodId, catalogueFoods))
     .map((item) => ({ kind: "food", key: `food-${item.id}`, name: item.name, amount: getFoodBagsSummary(item), recipeNames: [...(foodRecipes.get(item.foodId) ?? [])] }));
   return [...batchReminders.values(), ...foodReminders];
 }
@@ -63,10 +69,10 @@ export interface ThawDay {
   reminders: ThawReminder[];
 }
 
-export function upcomingThawDays(from: Date, horizon: number, slots: readonly MealSlot[], recipes: Record<string, RecipeDetails>, categories: readonly FreezerCategory[]): ThawDay[] {
+export function upcomingThawDays(from: Date, horizon: number, slots: readonly MealSlot[], recipes: Record<string, RecipeDetails>, catalogueFoods: Record<string, Food>, categories: readonly FreezerCategory[]): ThawDay[] {
   return Array.from({ length: horizon }, (_, index) => {
     const offset = index + 1;
     const date = addDays(from, offset);
-    return { offset, date, reminders: thawReminders(slotsOfDay(date, slots), recipes, categories) };
+    return { offset, date, reminders: thawReminders(slotsOfDay(date, slots), recipes, catalogueFoods, categories) };
   }).filter((day) => day.reminders.length > 0);
 }

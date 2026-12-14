@@ -1,4 +1,4 @@
-import { Unit } from "./ingredient";
+import { IngredientCategory, Unit } from "./ingredient";
 
 export interface FreezerBag {
   id: string;
@@ -46,3 +46,10 @@ export interface FreezerCategory {
 }
 
 export const THAW_HORIZON_DAYS = 3;
+
+export const THAW_FOOD_CATEGORIES: ReadonlySet<IngredientCategory> = new Set([
+  IngredientCategory.MEAT,
+  IngredientCategory.FISH,
+  IngredientCategory.DELI,
+  IngredientCategory.DAIRY,
+]);

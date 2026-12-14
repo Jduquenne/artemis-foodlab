@@ -7,7 +7,7 @@ import { plannedMealsOn } from '../../core/logic/planning/todayLogic';
 import { upcomingThawDays } from '../../core/logic/freezer/thawLogic';
 import { THAW_HORIZON_DAYS } from '../../core/domain/freezer';
 import { usePlannedWeek } from '../../shared/hooks/usePlannedWeek';
-import { usePlannableSnapshot, useRecipesSnapshot } from '../../shared/hooks/useCatalogueSnapshot';
+import { useFoodsSnapshot, usePlannableSnapshot, useRecipesSnapshot } from '../../shared/hooks/useCatalogueSnapshot';
 import { useFreezerCategories } from '../../shared/hooks/useFreezerCategories';
 import { useMenuStore } from '../../shared/store/useMenuStore';
 import { PageHeading } from '../../shared/components/layout/PageHeading';
@@ -30,6 +30,7 @@ export const TodayModule = () => {
     const nextWeek = usePlannedWeek(horizonKey.year, horizonKey.week);
     const items = usePlannableSnapshot();
     const recipes = useRecipesSnapshot();
+    const foods = useFoodsSnapshot();
     const freezer = useFreezerCategories();
     const shoppingDays = useMenuStore((s) => s.shoppingDays);
     const personDefaults = usePersonDefaultsStore((s) => s.defaults);
@@ -37,7 +38,7 @@ export const TodayModule = () => {
     const allSlots = useMemo(() => (sameWeek ? thisWeek : [...thisWeek, ...nextWeek]), [sameWeek, thisWeek, nextWeek]);
     const todayMeals = plannedMealsOn(now, allSlots, items, personDefaults);
     const tomorrowMeals = plannedMealsOn(tomorrow, allSlots, items, personDefaults);
-    const thawDays = upcomingThawDays(now, THAW_HORIZON_DAYS, allSlots, recipes, freezer);
+    const thawDays = upcomingThawDays(now, THAW_HORIZON_DAYS, allSlots, recipes, foods, freezer);
 
     return (
         <div className="h-full flex flex-col gap-4 overflow-hidden">

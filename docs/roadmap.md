@@ -85,7 +85,6 @@ Flags in `core/domain/featureFlags.ts` (D-053). At the review date: turn on (and
 
 - Legal pages (`LegalModal`) contain « À compléter par l'éditeur » placeholders.
 - Run the API backfill for food renames on existing recipes (dry run, then apply); open question: labels intentionally different from the food name are overwritten by the cascade.
-- `git rm --cached .claude/settings.local.json` (tracked although ignored).
 - Font licences in `ATTRIBUTION.md`.
 - Technical debt and review findings: `dev/refactoring.md`.
 ## Blocked

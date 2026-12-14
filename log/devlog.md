@@ -16,6 +16,10 @@ Entries before 2026-10-07 were migrated from the former agent memory and `CLAUDE
 
 ---
 
+## 2026-12-14 — User feedback issues, stale owner action (docs, v6.174.2)
+- Done: user feedback of 2026-12-02 to 2026-12-04 (Discord) turned into issues #110 to #117 in `dev/issues.json`. Removed the owner action « `git rm --cached .claude/settings.local.json` » from `docs/roadmap.md`: the file has been untracked since `3588efa4` (2026-10-07).
+- Still open: as in the entry below; quick wins #110, #111, #112, #100 proposed while the owner tests the generator in prod.
+
 ## 2026-12-01 — End of session (docs, v6.174.1)
 - Session: issues of #70 closed after the owner's tests; « g cuits » → « g » everywhere; #108 « Réglages » screen (list + panel) and one account button in the sidebar; #107 usability bench started then cancelled and deleted by the owner (no paid API); menu generator rework lots 1 and 2 (D-054 repertoire + discoveries, D-055 rules before comfort + rules report, D-056 empty meal diagnosis + relax for one meal, #102).
 - Owner test of the generator: local only (front + local API), « c'est mieux », may need another pass with real use. **Not pushed to prod yet** (owner's call; front only, no API dependency).

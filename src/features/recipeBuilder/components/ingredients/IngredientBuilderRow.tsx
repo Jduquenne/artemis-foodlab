@@ -69,14 +69,16 @@ export const IngredientBuilderRow = ({ ingredient, onChange, onRemove }: Ingredi
           <select
             value={ingredient.preparation ?? ""}
             onChange={e => update({ preparation: e.target.value })}
-            className="w-32 px-1 py-2 bg-surface border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:border-orange-400 focus:ring-1 focus:ring-orange-400"
+            aria-label="Découpe (facultatif)"
+            title="Découpe (facultatif)"
+            className="w-20 px-1 py-1.5 bg-transparent border border-slate-100 rounded-lg text-xs text-slate-500 focus:outline-none focus:border-orange-400 focus:ring-1 focus:ring-orange-400"
           >
             <option value="">—</option>
             {PREPARATION_OPTIONS.map(p => (
               <option key={p} value={p}>{p}</option>
             ))}
           </select>
-          {hasOwnCategory(ingredient) ? (
+          {hasOwnCategory(ingredient) && (
             <select
               value={ingredient.category}
               onChange={e => update({ category: e.target.value as IngredientCategory })}
@@ -87,13 +89,6 @@ export const IngredientBuilderRow = ({ ingredient, onChange, onRemove }: Ingredi
                 <option key={c} value={c}>{c}</option>
               ))}
             </select>
-          ) : (
-            <span
-              title="Catégorie de l'aliment (modifiable dans le Dashboard)"
-              className="w-28 px-1 py-2 text-xs text-slate-400 truncate"
-            >
-              {ingredient.category}
-            </span>
           )}
         </>
       )}

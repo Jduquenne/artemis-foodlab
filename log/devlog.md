@@ -16,6 +16,11 @@ Entries before 2026-10-07 were migrated from the former agent memory and `CLAUDE
 
 ---
 
+## 2026-12-14 — Quick wins from user feedback: #110 (v6.174.3)
+- Done: #110 Recipe Builder desktop row: the read-only food category is no longer shown (still in the mobile drawer; free-text lines keep their category select, D-047); the preparation select (« Découpe ») is narrower (w-20) and muted.
+- Verified: tsc + lint; no browser check (to test with `npm run dev`: Recipe Builder on desktop, a food line, a free-text line, a base line).
+- Next: #111 place marker on the « Partout » list, #112 freezer category in the shopping list.
+
 ## 2026-12-14 — User feedback issues, stale owner action (docs, v6.174.2)
 - Done: user feedback of 2026-12-02 to 2026-12-04 (Discord) turned into issues #110 to #117 in `dev/issues.json`. Removed the owner action « `git rm --cached .claude/settings.local.json` » from `docs/roadmap.md`: the file has been untracked since `3588efa4` (2026-10-07).
 - Still open: as in the entry below; quick wins #110, #111, #112, #100 proposed while the owner tests the generator in prod.

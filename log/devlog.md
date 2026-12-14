@@ -16,6 +16,14 @@ Entries before 2026-10-07 were migrated from the former agent memory and `CLAUDE
 
 ---
 
+## 2026-12-14 — Pause test (where to resume)
+- Session: user feedback issues #110 to #117 created; delivered #110, #111, #112, #114, #115, #100, #113 (A1 to B3 + whole batch quantities), #116 through #79 turned on (v6.174.2 → v6.190.0). All committed by the owner.
+- Owner plans to push to prod for user feedback. **Blocking**: API D-088 (`wholeBatchOnly`) and D-089 (`frozenBatch`) are dev only; the front sends `wholeBatchOnly` on every recipe save and `frozenBatch` from « Choix du repas » and « Ajouter au menu » on a dish batch: push the API first (pending API commits and migration `20261126190000` check, `docs/roadmap.md` § Open items).
+- User paths to test first: Today « À sortir » (3 days, « Sorti » on a meat), shopping pills (place, freezer category), « Choix du repas » → « Du congélateur » on a dessert with a batch (stock moves, not bought), « Ajouter au menu » on a dish batch, whole-batch recipe (« En entier ») planned twice → whole batches on the list, soup for 4 planned for 2 opened from the planning, default persons « Tout mettre à 2 » + save (save never retested since v6.170.40).
+- Resume with: user feedback, then close the issues; #117 when Falked sends the screens; #114 leftovers (freezer category filter « Appart », per-food thaw delay, API).
+
+---
+
 ## 2026-12-14 — Default persons per meal turned on (#116, #79, v6.188.0)
 - Owner clarification of #116: breakfasts, snacks and desserts are for 2 by default (household value), changed meal by meal by the user; the « soup for 4 eaten by 2 » case is a whole-batch recipe (#113), not a persons change. Plan validated (« ok go »): (1) turn #79 on, (2) « Tout mettre à … » in the defaults sheet, (3) whole-batch recipe opened from a meal shows the whole batch quantities.
 - Done (v6.188.0): flag `personDefaults` removed (D-053 follow-up), « Personnes » / « Personnes par défaut » entry points always shown, `/bootstrap` defaults applied. Verified: tsc + lint; no browser check (to test: planning « Personnes » → set 2 on a few meals → Enregistrer (the save failed once before hiding, fixed in v6.170.40, never retested) → reload: values kept; an empty meal shows 2; a dessert on that meal shows 2; the shopping list follows; a meal with its own persons keeps them).

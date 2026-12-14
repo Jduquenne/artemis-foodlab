@@ -16,12 +16,14 @@ Entries before 2026-10-07 were migrated from the former agent memory and `CLAUDE
 
 ---
 
-## 2026-12-14 — Today thaw lot: next 3 days, only what must be thawed (#114, v6.177.0, v6.178.0)
+## 2026-12-14 — Today thaw lot: next 3 days, only what must be thawed, « Sorti » (#114, #115, v6.177.0 to v6.179.0)
 - Plan validated by the owner (3 commits, front only): (1) reminders for the next 3 days grouped by day; (2) only what must be taken out (batches + meat, fish, deli, dairy; no fruits and vegetables); (3) « Sorti » button (#115: oldest bag of a food after a confirmation naming it, planned quantity of a batch). Freezer category filter (« Appart ») postponed (owner); per-food thaw delay later (needs the API).
 - Done: `upcomingThawDays` (`thawLogic.ts`, `THAW_HORIZON_DAYS = 3` in `core/domain/freezer.ts`); card « À sortir » with « Pour demain », « Pour <jour> » groups, days without anything hidden; Today loads the week of today + 3 instead of tomorrow's, and only once when it is the same week (fixes a batch listing its recipes twice).
 - Verified: tsc + lint; no browser check (to test: frozen batch linked to a meal in 2 days, a meat in 3 days, across a week change (Friday → Monday), nothing planned → « Rien à décongeler ces 3 prochains jours. »).
 - Done (v6.178.0): step 2, food reminders only for foods whose catalogue category is in `THAW_FOOD_CATEGORIES` (meat, fish, deli, dairy; food missing from the catalogue kept); batches always kept. Verified: tsc + lint; no browser check (to test: a frozen vegetable used in 2 days is no longer listed, a frozen meat is).
-- Next: step 3, « Sorti » button (#115).
+- Done (v6.179.0): step 3, « Sorti » button (#115). Food: confirmation naming the oldest bag (quantity, date, preparation, freezer category), then `DELETE /freezer-bags/:id`. Batch: **no stock change** (deviation from the plan, to confirm with the owner: D-046 already takes the planned quantity from the batch when the meal is planned, decrementing again would count it twice); the reminder is just marked taken out. Taken-out reminders hidden for that day, saved on the device (`cipe_thaw_done`). Food lines show their freezer category.
+- Verified: tsc + lint; no browser check (to test: « Sorti » on a meat → dialog with the oldest bag → removed in the freezer screen, reminder gone, still listed on a later day if bags remain; on a batch → hidden, batch quantity unchanged; reload keeps it hidden; API error keeps the dialog open).
+- Still open: per-food thaw delay (API), freezer category filter « Appart » (postponed), #114 and #115 to close after the owner's tests.
 
 ---
 

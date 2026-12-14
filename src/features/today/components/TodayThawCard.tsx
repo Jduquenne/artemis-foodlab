@@ -1,7 +1,9 @@
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight, Snowflake } from 'lucide-react';
 import { THAW_HORIZON_DAYS } from '../../../core/domain/freezer';
-import { ThawDay } from '../../../core/logic/freezer/thawLogic';
+import { ThawDay, withoutTakenOut } from '../../../core/logic/freezer/thawLogic';
+import { useThawDoneStore } from '../../../shared/store/useThawDoneStore';
+import { ThawReminderRow } from './ThawReminderRow';
 
 export interface TodayThawCardProps {
     days: ThawDay[];
@@ -12,6 +14,8 @@ const thawDayLabel = (day: ThawDay): string =>
 
 export const TodayThawCard = ({ days }: TodayThawCardProps) => {
     const navigate = useNavigate();
+    const done = useThawDoneStore((s) => s.done);
+    const shown = withoutTakenOut(days, new Set(done));
 
     return (
         <section className="bg-surface border border-slate-200 rounded-2xl shadow-sm p-4 flex flex-col gap-3 md:flex-1 md:min-h-0">
@@ -25,24 +29,18 @@ export const TodayThawCard = ({ days }: TodayThawCardProps) => {
                     <ChevronRight className="w-4 h-4" />
                 </button>
             </span>
-            {days.length === 0 ? (
-                <p className="text-sm text-slate-400 italic">Rien à décongeler ces {THAW_HORIZON_DAYS} prochains jours.</p>
+            {shown.length === 0 ? (
+                <p className="text-sm text-slate-400 italic">
+                    {days.length === 0 ? `Rien à décongeler ces ${THAW_HORIZON_DAYS} prochains jours.` : 'Tout est sorti.'}
+                </p>
             ) : (
                 <div className="flex flex-col gap-3 md:min-h-0 md:overflow-y-auto">
-                    {days.map((day) => (
+                    {shown.map((day) => (
                         <section key={day.offset} className="flex flex-col gap-1.5">
                             <h3 className="text-[11px] font-extrabold uppercase tracking-widest text-slate-400">{thawDayLabel(day)}</h3>
                             <ul className="flex flex-col gap-2">
                                 {day.reminders.map((reminder) => (
-                                    <li key={reminder.key} className="flex items-start gap-2 px-3 py-2 rounded-xl bg-sky-50 dark:bg-sky-950/30">
-                                        <span className="flex-1 min-w-0">
-                                            <span className="block text-sm font-bold text-slate-800 truncate">{reminder.name}</span>
-                                            <span className="block text-xs text-slate-500 truncate">
-                                                {reminder.kind === 'batch' ? 'Lot prévu' : 'Au congélateur'} · pour {reminder.recipeNames.join(', ')}
-                                            </span>
-                                        </span>
-                                        <span className="shrink-0 text-xs font-black text-sky-700 dark:text-sky-400 tabular-nums">{reminder.amount}</span>
-                                    </li>
+                                    <ThawReminderRow key={reminder.key} reminder={reminder} date={day.date} />
                                 ))}
                             </ul>
                         </section>

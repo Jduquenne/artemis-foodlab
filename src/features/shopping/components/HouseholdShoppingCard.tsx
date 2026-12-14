@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 import { HouseholdItem } from '../../../core/domain/household';
-import { ConsolidatedIngredient, ShoppingView } from '../../../core/domain/shopping';
+import { ConsolidatedIngredient, ShoppingPlaceMark, ShoppingView } from '../../../core/domain/shopping';
 import { sortDoneLast } from '../../../core/logic/shopping/shoppingGrouping';
 import { HouseholdCheckRow } from './HouseholdCheckRow';
 import { ShoppingItemRow } from './ingredients/ShoppingItemRow';
@@ -12,12 +12,13 @@ export interface HouseholdShoppingCardProps {
   view: ShoppingView;
   checked: Set<string>;
   sourceChecked: Set<string>;
+  placeMark: ShoppingPlaceMark | null;
   onToggle: (key: string) => void;
   onOpenDetail: (key: string) => void;
   onManage: () => void;
 }
 
-export const HouseholdShoppingCard = ({ items, extras, view, checked, sourceChecked, onToggle, onOpenDetail, onManage }: HouseholdShoppingCardProps) => {
+export const HouseholdShoppingCard = ({ items, extras, view, checked, sourceChecked, placeMark, onToggle, onOpenDetail, onManage }: HouseholdShoppingCardProps) => {
   const isItemChecked = (item: HouseholdItem) => checked.has(`household::${item.id}`);
   const shownItems = view === 'toBuy' ? items.filter((item) => !isItemChecked(item)) : items;
   const shownExtras = sortDoneLast(extras, (extra) => checked.has(extra.key));
@@ -67,6 +68,7 @@ export const HouseholdShoppingCard = ({ items, extras, view, checked, sourceChec
           isDone={checked.has(extra.key)}
           stock={0}
           sourceChecked={sourceChecked}
+          placeMark={placeMark?.keys.has(extra.key) ? placeMark.name : null}
           onToggle={onToggle}
           onOpenDetail={onOpenDetail}
         />

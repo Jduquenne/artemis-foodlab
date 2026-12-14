@@ -405,6 +405,7 @@ export const ShoppingModule = () => {
                             stocks={stocks}
                             sourceChecked={sourceChecked}
                             householdItems={shownHouseholdItems}
+                            placeMark={placeName && effectivePlaceFilter === 'all' ? { name: placeName, keys: atPlace } : null}
                             onToggle={handleToggleItem}
                             onOpenDetail={setDetailKey}
                             onManageHousehold={() => setShowHousehold(true)}

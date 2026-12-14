@@ -39,6 +39,11 @@ export type ConsolidatedIngredient = MealShoppingLine | ExtraShoppingLine;
 
 export type ShoppingView = "all" | "toBuy";
 
+export interface ShoppingPlaceMark {
+  name: string;
+  keys: ReadonlySet<string>;
+}
+
 export type ShoppingLayout = "aisles" | "meals";
 
 export const MAX_CUSTOM_SHOPPING_CATEGORIES = 30;

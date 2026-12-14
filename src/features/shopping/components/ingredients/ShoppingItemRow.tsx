@@ -1,4 +1,4 @@
-import { ChevronRight, Loader2 } from 'lucide-react';
+import { ChevronRight, Loader2, MapPin } from 'lucide-react';
 import { ConsolidatedIngredient } from '../../../../core/domain/shopping';
 import { shoppingRowQuantity } from '../../../../core/logic/shopping/shoppingRowLabel';
 import { useAnyPendingKey } from '../../../../shared/hooks/useAnyPendingKey';
@@ -10,6 +10,7 @@ export interface ShoppingItemRowProps {
     isDone: boolean;
     stock: number;
     sourceChecked: Set<string>;
+    placeMark: string | null;
     onToggle: (key: string) => void;
     onOpenDetail: (key: string) => void;
 }
@@ -20,6 +21,7 @@ export const ShoppingItemRow = ({
     isDone,
     stock,
     sourceChecked,
+    placeMark,
     onToggle,
     onOpenDetail,
 }: ShoppingItemRowProps) => {
@@ -40,6 +42,12 @@ export const ShoppingItemRow = ({
                 <span className={`flex-1 min-w-0 text-[15px] font-semibold text-slate-900 truncate lg:text-sm ${isDone ? 'line-through' : ''}`}>
                     {item.name}
                 </span>
+                {placeMark && (
+                    <span title={`À acheter à ${placeMark}`} className="shrink-0 max-w-28 flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-orange-50 dark:bg-orange-900/20 text-[11px] font-bold text-orange-600">
+                        <MapPin className="w-3 h-3 shrink-0" />
+                        <span className="truncate">{placeMark}</span>
+                    </span>
+                )}
                 {quantity.main && (
                     <span className={`shrink-0 text-[15px] font-bold tabular-nums lg:text-sm ${quantity.positive ? 'text-green-600' : 'text-slate-900'}`}>
                         {quantity.main}

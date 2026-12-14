@@ -53,17 +53,25 @@ export function thawReminders(slots: readonly MealSlot[], recipes: Record<string
   const batchReminders = new Map<string, Extract<ThawReminder, { kind: "batch" }>>();
   const foodRecipes = new Map<string, Set<string>>();
 
+  const remindBatch = (freezerItemId: string, quantity: number, recipeName: string) => {
+    const batch = batches.get(freezerItemId);
+    if (!batch) return;
+    const existing = batchReminders.get(batch.id);
+    if (existing) existing.recipeNames.push(recipeName);
+    else batchReminders.set(batch.id, { kind: "batch", key: `batch-${batch.id}`, name: batch.recipeName, amount: formatBatchQuantity(batch.unit, quantity), recipeNames: [recipeName] });
+  };
+
   for (const slot of slots) {
     for (const code of [...slot.recipeIds, ...(slot.dessertIds ?? [])]) {
       const recipe = recipes[code];
       if (!recipe) continue;
+      const frozenBatch = slot.frozenBatches?.[code];
+      if (frozenBatch) {
+        remindBatch(frozenBatch.freezerItemId, frozenBatch.quantity, recipe.name);
+        continue;
+      }
       for (const choice of slot.baseVersionChoices?.[code] ?? []) {
-        if (choice.version !== "frozen") continue;
-        const batch = batches.get(choice.freezerItemId);
-        if (!batch) continue;
-        const existing = batchReminders.get(batch.id);
-        if (existing) existing.recipeNames.push(recipe.name);
-        else batchReminders.set(batch.id, { kind: "batch", key: `batch-${batch.id}`, name: batch.recipeName, amount: formatBatchQuantity(batch.unit, choice.quantity), recipeNames: [recipe.name] });
+        if (choice.version === "frozen") remindBatch(choice.freezerItemId, choice.quantity, recipe.name);
       }
       const foodIds = new Set<string>();
       collectFoodIds(recipe, recipes, new Set(), foodIds);

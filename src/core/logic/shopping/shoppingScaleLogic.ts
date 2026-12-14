@@ -43,7 +43,7 @@ export function wholeBatchPlans(slots: readonly MealSlot[], catalogue: ShoppingC
     const slot = withDefaultPersons(rawSlot, catalogue.personDefaults ?? []);
     for (const recipeId of getAllRecipeIds(slot)) {
       const recipe = catalogue.recipes[recipeId];
-      if (!isWholeBatchRecipe(recipe)) continue;
+      if (!isWholeBatchRecipe(recipe) || slot.frozenBatches?.[recipeId]) continue;
       const scale = slotScaleFactor(slot, recipeId, recipe.defaultPortions, catalogue.baseGrams, portionsPerPersonOf(recipe));
       plannedScale.set(recipeId, (plannedScale.get(recipeId) ?? 0) + scale);
     }

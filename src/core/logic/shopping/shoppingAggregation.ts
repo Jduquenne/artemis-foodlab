@@ -205,6 +205,8 @@ export function aggregateSlots(
         }
       }
 
+      if (slot.frozenBatches?.[recipeId]) continue;
+
       for (const ing of details.ingredients) {
         if (ing.link === "base") {
           const baseRecipe = recipes[ing.baseId];
@@ -273,7 +275,7 @@ export function aggregateBases(
         }
       };
 
-      for (const ing of details.ingredients) {
+      for (const ing of slot.frozenBatches?.[recipeId] ? [] : details.ingredients) {
         if (ing.link !== "base") continue;
         const baseRecipe = data[ing.baseId];
         if (!baseRecipe) continue;

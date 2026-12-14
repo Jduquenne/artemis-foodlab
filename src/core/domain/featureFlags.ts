@@ -1,3 +1,1 @@
-export const FEATURE_FLAGS = {
-  personDefaults: false,
-} as const;
+export const FEATURE_FLAGS = {} as const;

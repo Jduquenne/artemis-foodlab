@@ -504,6 +504,7 @@ Lightweight ADRs. New architecture decisions are proposed by the agent, validate
 - **Decision**: a single flag file `core/domain/featureFlags.ts` (`FEATURE_FLAGS`, `as const`). A hidden feature has every entry point hidden **and** no effect on the data (its stored values are ignored), so the app behaves as before it existed. Each hidden feature is listed in `docs/roadmap.md` § Hidden features with the date it was hidden and a review date; at the review the owner turns it on (flag `true`, then the flag and its checks are removed) or the code is deleted.
 - **Alternatives considered**: removing the code now (loses finished work); a runtime / per-account toggle (not needed for a decision that only the owner makes).
 - **Consequences**: `personDefaults: false` (entry points in `PlanningHeader` hidden, `applyBootstrapResult` ignores the defaults).
+- **Follow-up (owner, 2026-12-14)**: `personDefaults` turned on (issue #116: a household wants 2 persons by default for breakfasts, snacks and desserts); the flag and its checks are removed (front v6.188.0). `FEATURE_FLAGS` stays empty for the next hidden feature.
 
 ## D-054 — Menu generator: the household's repertoire first, a few discoveries
 

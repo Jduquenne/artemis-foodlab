@@ -74,7 +74,7 @@ Flags in `core/domain/featureFlags.ts` (D-053). At the review date: turn on (and
 
 | Flag | Feature | Hidden on | Review by |
 |---|---|---|---|
-| `personDefaults` | Default persons per meal (#79, API D-080) | 2026-11-26 | 2027-02-26 |
+| — | None at the moment (`personDefaults`, #79, turned on 2026-12-14 for #116) | | |
 
 ## Known bugs
 

@@ -16,6 +16,11 @@ Entries before 2026-10-07 were migrated from the former agent memory and `CLAUDE
 
 ---
 
+## 2026-12-14 — Default persons per meal turned on (#116, #79, v6.188.0)
+- Owner clarification of #116: breakfasts, snacks and desserts are for 2 by default (household value), changed meal by meal by the user; the « soup for 4 eaten by 2 » case is a whole-batch recipe (#113), not a persons change. Plan validated (« ok go »): (1) turn #79 on, (2) « Tout mettre à … » in the defaults sheet, (3) whole-batch recipe opened from a meal shows the whole batch quantities.
+- Done (v6.188.0): flag `personDefaults` removed (D-053 follow-up), « Personnes » / « Personnes par défaut » entry points always shown, `/bootstrap` defaults applied. Verified: tsc + lint; no browser check (to test: planning « Personnes » → set 2 on a few meals → Enregistrer (the save failed once before hiding, fixed in v6.170.40, never retested) → reload: values kept; an empty meal shows 2; a dessert on that meal shows 2; the shopping list follows; a meal with its own persons keeps them).
+- Next: step 2.
+
 ## 2026-12-14 — Whole-batch recipes, step A (#113, v6.181.0)
 - Framing validated by the owner: (A) shopping rounded up to whole batches, summed over the whole shopping period; (B) leftovers kept as freezer batches linked to later meals (dishes and desserts, API); yogurts in a « Frigo » freezer category until #104. API D-088 `wholeBatchOnly` live on dev only.
 - Done: `wholeBatchOnly` read from the API (tolerant when absent), sent by the Recipe Builder, « En entier » chip in Options (dishes only). No shopping change yet.

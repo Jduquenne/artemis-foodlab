@@ -3,7 +3,7 @@ import { Loader2 } from 'lucide-react';
 import { DAYS, MEAL_SLOTS } from '../../../core/domain/planningConfig';
 import { SLOT_SHORT_LABELS } from '../../../core/domain/slotLabels';
 import { PERSON_DEFAULT_MAX, PersonDefault } from '../../../core/domain/personDefaults';
-import { defaultPersonsFor, isValidPersonDefault, setPersonDefault } from '../../../core/logic/planning/personDefaultsLogic';
+import { defaultPersonsFor, fillPersonDefaults, isValidPersonDefault, setPersonDefault } from '../../../core/logic/planning/personDefaultsLogic';
 import { DecimalInput } from '../../../shared/components/ui/DecimalInput';
 import { Sheet } from '../../../shared/components/ui/Sheet';
 import { usePendingKey } from '../../../shared/hooks/usePendingKey';
@@ -20,6 +20,8 @@ export const PersonDefaultsSheet = ({ onClose }: PersonDefaultsSheetProps) => {
     const saved = usePersonDefaultsStore((s) => s.defaults);
     const saveDefaults = usePersonDefaultsStore((s) => s.saveDefaults);
     const [draft, setDraft] = useState<PersonDefault[]>(saved);
+    const [fillValue, setFillValue] = useState<number | null>(2);
+    const canFill = fillValue !== null && isValidPersonDefault(fillValue);
     const pending = usePendingKey(PENDING_KEY);
     const valid = draft.every((entry) => isValidPersonDefault(entry.persons));
 
@@ -37,6 +39,24 @@ export const PersonDefaultsSheet = ({ onClose }: PersonDefaultsSheetProps) => {
             subtitle="Utilisé pour un repas dont le nombre de personnes n'est pas réglé. Vide = celui de la recette. Partagé par le foyer."
             onClose={onClose}
         >
+            <div className="flex items-center gap-2">
+                <span className="text-sm font-semibold text-slate-600">Tout mettre à</span>
+                <DecimalInput
+                    value={fillValue}
+                    onValueChange={setFillValue}
+                    integer
+                    aria-label="Personnes pour tous les repas"
+                    className="w-14 px-1 py-1.5 bg-surface border border-slate-200 rounded-lg text-sm font-semibold text-slate-800 text-center focus:outline-none focus:border-orange-400 focus:ring-1 focus:ring-orange-400"
+                />
+                <button
+                    type="button"
+                    onClick={() => { if (fillValue !== null && canFill) setDraft(fillPersonDefaults(fillValue)); }}
+                    disabled={!canFill || pending}
+                    className="px-3 py-1.5 rounded-lg bg-orange-50 dark:bg-orange-950/30 text-orange-700 dark:text-orange-300 text-sm font-bold hover:bg-orange-100 disabled:opacity-50"
+                >
+                    Appliquer
+                </button>
+            </div>
             <div className="grid grid-cols-[auto_repeat(4,minmax(0,1fr))] gap-x-2 gap-y-1.5 items-center">
                 <span />
                 {MEAL_SLOTS.map((def) => (

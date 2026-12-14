@@ -5,6 +5,7 @@ import { BatchUnit } from '../../../../core/domain/freezer';
 import { RecipeDetails } from '../../../../core/domain/recipe';
 import { BATCH_UNITS, BATCH_UNIT_LABELS, formatBatchQuantity, isValidBatchQuantity } from '../../../../core/logic/freezer/batchQuantityLogic';
 import { addItemToCategory } from '../../../../core/services/freezerService';
+import { suggestedFreezePortions } from '../../../../core/logic/freezer/frozenBatchLogic';
 import { Sheet } from '../../../../shared/components/ui/Sheet';
 import { DecimalInput } from '../../../../shared/components/ui/DecimalInput';
 import { useFreezerCategories } from '../../../../shared/hooks/useFreezerCategories';
@@ -25,7 +26,7 @@ export const FreezeBatchSheet = ({ recipe, portions, onClose }: FreezeBatchSheet
     const categories = useFreezerCategories();
     const [categoryId, setCategoryId] = useState<string | null>(null);
     const [unit, setUnit] = useState<BatchUnit>('portion');
-    const [quantity, setQuantity] = useState<number | null>(portions);
+    const [quantity, setQuantity] = useState<number | null>(() => suggestedFreezePortions(recipe, portions));
     const pendingKey = `freezer-batch-add:${recipe.code}`;
     const pending = usePendingKey(pendingKey);
     const effectiveCategoryId = categoryId ?? categories[0]?.id ?? null;
@@ -42,7 +43,7 @@ export const FreezeBatchSheet = ({ recipe, portions, onClose }: FreezeBatchSheet
     };
 
     return (
-        <Sheet title="Mettre au congélateur" subtitle={`Combien de « ${recipe.name} » mets-tu au congélateur ?`} onClose={onClose}>
+        <Sheet title="Mettre au congélateur" subtitle={recipe.wholeBatchOnly ? `Recette faite en entier : le reste après ${portions} portion${portions > 1 ? 's' : ''} prévue${portions > 1 ? 's' : ''}.` : `Combien de « ${recipe.name} » mets-tu au congélateur ?`} onClose={onClose}>
             {categories.length === 0 ? (
                 <div className="flex flex-col gap-3">
                     <p className="text-sm text-slate-500">Crée d'abord une catégorie dans le congélateur.</p>

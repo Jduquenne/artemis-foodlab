@@ -143,7 +143,7 @@ export const RecipeDetail = () => {
             <span className="font-bold text-orange-600">{mealContextLabel(mealContext)}</span>
             <span className="text-slate-500"> · quantités pour {portions} portion{portions > 1 ? 's' : ''}</span>
           </span>
-          {isBatchCookable(recipe) && (
+          {(isBatchCookable(recipe) || recipe.wholeBatchOnly) && (
             <button type="button" onClick={() => setFreezing(true)} className="ml-auto shrink-0 flex items-center gap-1 text-xs font-bold text-sky-600 hover:text-sky-700">
               <Snowflake className="w-3.5 h-3.5" />
               Mettre au congélateur

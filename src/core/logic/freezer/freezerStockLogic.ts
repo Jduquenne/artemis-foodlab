@@ -13,6 +13,10 @@ export function totalBagQuantity(bags: readonly FreezerBag[]): number {
   return sumBy(bags, bagQuantity);
 }
 
+export function latestBagOf(bags: readonly FreezerBag[]): FreezerBag | undefined {
+  return [...bags].sort((a, b) => b.addedDate.localeCompare(a.addedDate))[0];
+}
+
 type LinkedFoodItem = FoodFreezerItem & { foodId: string };
 
 function isLinkedFoodItem(item: FreezerItem): item is LinkedFoodItem {

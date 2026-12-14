@@ -3,18 +3,19 @@ import { FreezerBag } from "../../../../core/domain/freezer";
 import { Unit } from "../../../../core/domain/ingredient";
 import { parseDecimal } from "../../../../core/utils/numberUtils";
 import { BagFields } from "./BagFields";
+import { bagQuantity } from "../../../../core/logic/freezer/freezerStockLogic";
 
 export interface AddBagFormProps {
   onSave: (bag: Omit<FreezerBag, "id" | "addedDate">) => void;
   onCancel: () => void;
-  initialUnit?: Unit;
+  template: FreezerBag | undefined;
   saving?: boolean;
 }
 
-export const AddBagForm = ({ onSave, onCancel, initialUnit = Unit.G, saving }: AddBagFormProps) => {
-  const [quantity, setQuantity] = useState("");
-  const [unit, setUnit] = useState<Unit>(initialUnit);
-  const [preparation, setPreparation] = useState<string>("");
+export const AddBagForm = ({ onSave, onCancel, template, saving }: AddBagFormProps) => {
+  const [quantity, setQuantity] = useState(template ? String(bagQuantity(template)).replace(".", ",") : "");
+  const [unit, setUnit] = useState<Unit>(template?.unit ?? Unit.G);
+  const [preparation, setPreparation] = useState<string>(template?.preparation ?? "");
 
   const parsedQty = parseDecimal(quantity);
   const canSave = parsedQty !== null && parsedQty > 0;

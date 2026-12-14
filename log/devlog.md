@@ -16,6 +16,12 @@ Entries before 2026-10-07 were migrated from the former agent memory and `CLAUDE
 
 ---
 
+## 2026-12-14 — Freezer: add a bag pre-filled from the latest one (#100, v6.180.0)
+- Done: « + » on a food item opens the bag form pre-filled with its most recent bag (quantity, unit, preparation, `latestBagOf` in `freezerStockLogic.ts`); before, only the unit of the first bag was kept. New food form unchanged (already minimal: food, quantity, unit, optional preparation).
+- Also (local, not versioned): Stop hook in `.claude/settings.local.json` plays `Alarm02.wav` at the end of each agent turn (owner request).
+- Verified: tsc + lint; no browser check (to test: « + » on a food with bags → fields filled with the latest bag, ✓ adds an identical bag dated today; a decimal quantity shows with a comma; empty item → empty form in g).
+- Next: owner tests of #110 to #115 and #100, then close them; #101 after real use of the generator.
+
 ## 2026-12-14 — Today thaw lot: next 3 days, only what must be thawed, « Sorti » (#114, #115, v6.177.0 to v6.179.0)
 - Plan validated by the owner (3 commits, front only): (1) reminders for the next 3 days grouped by day; (2) only what must be taken out (batches + meat, fish, deli, dairy; no fruits and vegetables); (3) « Sorti » button (#115: oldest bag of a food after a confirmation naming it, planned quantity of a batch). Freezer category filter (« Appart ») postponed (owner); per-food thaw delay later (needs the API).
 - Done: `upcomingThawDays` (`thawLogic.ts`, `THAW_HORIZON_DAYS = 3` in `core/domain/freezer.ts`); card « À sortir » with « Pour demain », « Pour <jour> » groups, days without anything hidden; Today loads the week of today + 3 instead of tomorrow's, and only once when it is the same week (fixes a batch listing its recipes twice).

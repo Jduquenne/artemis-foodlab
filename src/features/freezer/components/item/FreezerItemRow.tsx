@@ -12,6 +12,7 @@ import { MoveFreezerItemModal } from "../modal/MoveFreezerItemModal";
 import { BatchFreezerItemRow } from "./BatchFreezerItemRow";
 import { BagRow } from "./BagRow";
 import { AddBagForm } from "./AddBagForm";
+import { latestBagOf } from "../../../../core/logic/freezer/freezerStockLogic";
 
 export interface FreezerItemRowProps {
   item: FreezerItem;
@@ -106,7 +107,7 @@ export const FreezerItemRow = ({ item, categoryId, onDelete }: FreezerItemRowPro
 
           {addingBag && (
             <AddBagForm
-              initialUnit={item.bags[0]?.unit}
+              template={latestBagOf(item.bags)}
               saving={savingBag}
               onSave={async bag => {
                 const added = await withPending(`freezer-bag-add:${item.id}`, async () => {

@@ -18,9 +18,9 @@ import { ChoiceContext, pruneSlotChoices } from "../logic/accompaniment/accompan
 import { recipesCatalogue } from "../catalogue/recipes";
 import { ParsedSlot, buildSlotId } from "../logic/planning/planningSlotIdLogic";
 import { replaceMainRecipe } from "../logic/planning/planningSlotEditLogic";
-import { hasFrozenBase } from "../logic/baseVersion/baseVersionLogic";
 import { DragMoveRequest } from "../logic/planning/planningDragLogic";
 import { withFrozenBase } from "../logic/freezer/frozenBaseLogic";
+import { hasFreezerLink, withFrozenDishBatch } from "../logic/freezer/frozenBatchLogic";
 import { withRecordList } from "../utils/collectionUtils";
 import { BatchFreezerItem } from "../domain/freezer";
 import { applyFreezerBatches, syncFreezerFromApi } from "./freezerService";
@@ -78,12 +78,6 @@ export async function bulkAddPlanningItems(entries: readonly PlanningItemEntry[]
   };
 }
 
-export async function placeMainDish(target: ParsedSlot, recipeId: string, choices: ChoiceContext): Promise<void> {
-  await syncWeekFromApi(target.year, target.week);
-  const existing = await db.planning.get(buildSlotId(target.year, target.week, target.day, target.slot));
-  await saveSlot(replaceMainRecipe(existing, target, recipeId), choices);
-}
-
 export interface FrozenBasePlacement {
   recipeId: string;
   persons: number | undefined;
@@ -104,13 +98,30 @@ export async function placeMainDishWithFrozenBase(target: ParsedSlot, placement:
   }, choices);
 }
 
+export interface FrozenDishPlacement {
+  recipeId: string;
+  persons: number | undefined;
+  batch: BatchFreezerItem;
+  quantity: number;
+}
+
+export async function placeMainDishFromBatch(target: ParsedSlot, placement: FrozenDishPlacement, choices: ChoiceContext): Promise<void> {
+  await syncWeekFromApi(target.year, target.week);
+  const existing = await db.planning.get(buildSlotId(target.year, target.week, target.day, target.slot));
+  const placed = replaceMainRecipe(existing, target, placement.recipeId);
+  await saveSlot({
+    ...withFrozenDishBatch(placed, placement.recipeId, { freezerItemId: placement.batch.id, quantity: placement.quantity }),
+    persons: placement.persons,
+  }, choices);
+}
+
 export async function deleteSlot(id: string): Promise<void> {
   const existing = await db.planning.get(id);
   if (existing?.apiId) {
     await apiFetch(`/planning-slots/${existing.apiId}`, { method: "DELETE" });
   }
   await db.planning.delete(id);
-  if (existing && hasFrozenBase(existing)) await syncFreezerFromApi({ silent: true });
+  if (existing && hasFreezerLink(existing)) await syncFreezerFromApi({ silent: true });
 }
 
 export async function moveMeal(request: DragMoveRequest): Promise<void> {

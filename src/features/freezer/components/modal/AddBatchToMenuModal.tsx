@@ -19,7 +19,8 @@ import {
   suggestedFrozenQuantity,
 } from "../../../../core/logic/freezer/frozenBaseLogic";
 import { defaultPersonsOf } from "../../../../core/logic/recipe/portionsPerPersonLogic";
-import { placeMainDish, placeMainDishWithFrozenBase } from "../../../../core/services/planningService";
+import { suggestedDishBatchQuantity } from "../../../../core/logic/freezer/frozenBatchLogic";
+import { placeMainDishFromBatch, placeMainDishWithFrozenBase } from "../../../../core/services/planningService";
 import { formatSourceDayFull, toIsoDate } from "../../../../core/utils/dateUtils";
 import { getWeekRange } from "../../../../core/utils/weekUtils";
 import { useRecipesSnapshot } from "../../../../shared/hooks/useCatalogueSnapshot";
@@ -45,11 +46,11 @@ export const AddBatchToMenuModal = ({ item, onClose }: AddBatchToMenuModalProps)
   const [monday, setMonday] = useState(() => mondayOf(new Date()));
   const [selection, setSelection] = useState<BatchMenuSelection | null>(null);
   const [isClosing, setIsClosing] = useState(false);
-  const [dish, setDish] = useState<RecipeDetails | null>(null);
-  const [persons, setPersons] = useState<number | null>(null);
-  const [quantity, setQuantity] = useState<number | null>(null);
-  const [quantityEdited, setQuantityEdited] = useState(false);
   const recipes = useRecipesSnapshot();
+  const [dish, setDish] = useState<RecipeDetails | null>(null);
+  const [persons, setPersons] = useState<number | null>(() => (isBaseBatch(item, recipes) ? null : defaultPersonsOf(recipes[item.recipeId]) ?? DEFAULT_PERSONS));
+  const [quantity, setQuantity] = useState<number | null>(() => (isBaseBatch(item, recipes) ? null : suggestedDishBatchQuantity(recipes[item.recipeId], defaultPersonsOf(recipes[item.recipeId]) ?? DEFAULT_PERSONS, item.unit, item.quantity)));
+  const [quantityEdited, setQuantityEdited] = useState(false);
   const choiceContext = useChoiceContext();
   const pushNotification = useNotificationStore((s) => s.push);
   const pendingKey = `freezer-batch-to-menu:${item.id}`;
@@ -72,9 +73,11 @@ export const AddBatchToMenuModal = ({ item, onClose }: AddBatchToMenuModalProps)
 
   const suggestionFor = (chosen: RecipeDetails, count: number | null) =>
     base && count !== null ? suggestedFrozenQuantity(chosen, base, recipes, count, item.unit) : null;
-  const suggested = dish ? suggestionFor(dish, persons) : null;
-  const amountError = isBase && dish ? frozenQuantityError(item.unit, quantity, item.quantity) : null;
-  const personsMissing = isBase && persons === null;
+  const dishSuggestion = (count: number | null) =>
+    count !== null ? suggestedDishBatchQuantity(base, count, item.unit, item.quantity) : null;
+  const suggested = isBase ? (dish ? suggestionFor(dish, persons) : null) : dishSuggestion(persons);
+  const amountError = !isBase || dish ? frozenQuantityError(item.unit, quantity, item.quantity) : null;
+  const personsMissing = persons === null;
 
   const handleClose = () => { setIsClosing(true); setTimeout(onClose, 300); };
 
@@ -88,7 +91,9 @@ export const AddBatchToMenuModal = ({ item, onClose }: AddBatchToMenuModalProps)
 
   const changePersons = (count: number | null) => {
     setPersons(count);
-    if (!dish || quantityEdited || count === null) return;
+    if (quantityEdited || count === null) return;
+    if (!isBase) { setQuantity(dishSuggestion(count)); return; }
+    if (!dish) return;
     setQuantity(initialFrozenQuantity(suggestionFor(dish, count), item.quantity) ?? quantity);
   };
 
@@ -99,11 +104,17 @@ export const AddBatchToMenuModal = ({ item, onClose }: AddBatchToMenuModalProps)
 
   const place = async () => {
     if (!target) return;
+    if (quantity === null || persons === null) return;
     if (!isBase) {
-      await placeMainDish(target, item.recipeId, choiceContext);
+      await placeMainDishFromBatch(target, {
+        recipeId: item.recipeId,
+        persons: persons === defaultPersonsOf(base) ? undefined : persons,
+        batch: item,
+        quantity,
+      }, choiceContext);
       return;
     }
-    if (!dish || quantity === null || persons === null) return;
+    if (!dish) return;
     await placeMainDishWithFrozenBase(target, {
       recipeId: dish.code,
       persons: persons === defaultPersonsOf(dish) ? undefined : persons,
@@ -122,7 +133,7 @@ export const AddBatchToMenuModal = ({ item, onClose }: AddBatchToMenuModalProps)
     if (!done) return;
     const what = isBase && dish && quantity !== null
       ? `« ${dish.name} » ajouté au menu avec ${formatBatchQuantity(item.unit, quantity)} de « ${item.recipeName} »`
-      : `« ${item.recipeName} » ajouté au menu`;
+      : `« ${item.recipeName} » ajouté au menu (${quantity !== null ? formatBatchQuantity(item.unit, quantity) : ""} pris au congélateur)`;
     pushNotification({
       message: `${what} : ${formatSourceDayFull(selection.date)}, ${SLOT_LABELS[selection.slot].toLowerCase()}.`,
       duration: 6000,
@@ -216,7 +227,7 @@ export const AddBatchToMenuModal = ({ item, onClose }: AddBatchToMenuModalProps)
                 </div>
               )}
 
-              {isBase ? (
+              {(!isBase || dish) && (
                 <FrozenBaseAmountFields
                   baseName={item.recipeName}
                   unit={item.unit}
@@ -229,8 +240,6 @@ export const AddBatchToMenuModal = ({ item, onClose }: AddBatchToMenuModalProps)
                   onPersonsChange={changePersons}
                   onQuantityChange={changeQuantity}
                 />
-              ) : (
-                <p className="text-xs text-slate-400">Les portions du congélateur ne sont pas décomptées : utilise le « − » du batch après le repas.</p>
               )}
             </div>
 

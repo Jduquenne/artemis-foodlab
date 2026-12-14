@@ -76,7 +76,7 @@ export const FoodChoiceModal = ({ recipeId, pendingKey, initialChoices, initialA
     };
 
     const selectBatch = (option: FrozenBatchOption | null) =>
-        setFrozenBatch(option ? { freezerItemId: option.item.id, quantity: suggestedDishBatchQuantity(recipe, persons, option) } : null);
+        setFrozenBatch(option ? { freezerItemId: option.item.id, quantity: suggestedDishBatchQuantity(recipe, persons, option.item.unit, option.available) } : null);
 
     const changeBaseVersion = (baseCode: string, version: BaseVersion) =>
         setBaseVersionChoices((prev) => selectBaseVersion(prev, initialBaseVersionChoices, baseCode, version));

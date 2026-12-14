@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
+import { slotFreezerRecipeIds } from "../../../../core/logic/freezer/frozenBatchLogic";
 import { MealSlot } from "../../../../core/domain/planning";
 import { SingleMealSlot } from "./SingleMealSlot";
 import { MultiMealSlot } from "./MultiMealSlot";
@@ -62,6 +63,7 @@ export const PlanningSlot = ({
   const mealContext = (persons: number | undefined): MealContext | undefined =>
     savedMeal ? { day: savedMeal.day, slot: mealType.id, persons: persons ?? null } : undefined;
   const blocked = isSelectionMode || isAddMode || isCopyMode;
+  const freezerRecipeIds = slotFreezerRecipeIds(batchRecipeIds, savedMeal);
   const isWriting = useAnyPendingKey([`planning-add-to-slot:${slotId}`, `planning-move:${slotId}`]);
 
   return (
@@ -87,7 +89,7 @@ export const PlanningSlot = ({
           recipePersons={savedMeal?.recipePersons}
           recipeQuantities={savedMeal?.recipeQuantities}
           onSaveRecipeMeta={!blocked ? onSaveRecipeMeta : undefined}
-          batchRecipeIds={batchRecipeIds}
+          batchRecipeIds={freezerRecipeIds}
           persons={slotPersons}
           isEditingPersons={isEditingPersons}
           onOpenPersonsEditor={isAddMode || isCopyMode ? () => {} : onEditPersons}
@@ -123,7 +125,8 @@ export const PlanningSlot = ({
           copySourceDessertId={copyProps.copySourceDessertId}
           dessertCopyTargetState={copyProps.dessertCopyTargetState}
           onSelectDessertAsTarget={copyProps.dessertCopyTargetState ? onSelectAsTarget : undefined}
-          inFreezer={recipeIds[0] !== undefined && batchRecipeIds?.has(recipeIds[0])}
+          inFreezer={recipeIds[0] !== undefined && freezerRecipeIds.has(recipeIds[0])}
+          freezerRecipeIds={freezerRecipeIds}
           foodChoices={savedMeal?.foodChoices}
           baseVersionChoices={savedMeal?.baseVersionChoices}
           onChooseFood={!blocked ? onChooseFood : undefined}

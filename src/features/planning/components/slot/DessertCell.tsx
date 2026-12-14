@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X, Copy, Users, Minus, Plus, Check, Loader2, Shuffle } from 'lucide-react';
+import { X, Copy, Users, Minus, Plus, Check, Loader2, Shuffle, Snowflake } from 'lucide-react';
 import { useHasMealChoices } from '../../../../shared/hooks/useHasMealChoices';
 import { ItemAction, ItemActionsMenu } from './ItemActionsMenu';
 import { IS_TOUCH } from '../../../../shared/utils/deviceUtils';
@@ -23,9 +23,10 @@ export interface DessertCellProps {
     isPersonsCustom?: boolean;
     onSetPersons?: (n: number) => Promise<boolean>;
     onChooseFood?: () => void;
+    inFreezer: boolean;
 }
 
-export const DessertCell = ({ slotId, recipeId, onRemove, isAddMode, onCopy, isCopySource, hideActions, persons, isPersonsCustom, onSetPersons, onChooseFood }: DessertCellProps) => {
+export const DessertCell = ({ slotId, recipeId, onRemove, isAddMode, onCopy, isCopySource, hideActions, persons, isPersonsCustom, onSetPersons, onChooseFood, inFreezer }: DessertCellProps) => {
     const plannable = usePlannableSnapshot();
     const recipe = plannable[recipeId];
     const navigate = useNavigate();
@@ -33,7 +34,7 @@ export const DessertCell = ({ slotId, recipeId, onRemove, isAddMode, onCopy, isC
     const [draft, setDraft] = useState(persons ?? 1);
     const removePending = usePendingKey(`planning-dessert-remove:${slotId}:${recipeId}`);
     const savingPersons = usePendingKey(`planning-dessert-persons:${slotId}:${recipeId}`);
-    const hasFoodChoice = useHasMealChoices(recipeId);
+    const hasFoodChoice = useHasMealChoices(recipeId, undefined, inFreezer);
 
     if (!recipe?.assets?.mealPhoto) return null;
 
@@ -75,6 +76,12 @@ export const DessertCell = ({ slotId, recipeId, onRemove, isAddMode, onCopy, isC
             <MealPhoto asset={recipe.assets.mealPhoto} name={recipe.name} showName={false} />
 
             <ItemActionsMenu actions={actions} pending={removePending} compact className="top-0.5 right-0.5" />
+
+            {inFreezer && (
+                <div className="absolute top-0.5 left-0.5 p-0.5 bg-cyan-500/80 text-white rounded z-10 shadow-sm pointer-events-none">
+                    <Snowflake size={8} />
+                </div>
+            )}
 
             {!isAddMode && !hideActions && onSetPersons && !isEditingPersons && (
                 <button

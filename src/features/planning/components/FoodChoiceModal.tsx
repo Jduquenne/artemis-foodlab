@@ -3,10 +3,12 @@ import { Loader2, Shuffle } from 'lucide-react';
 import { FoodChoice } from '../../../core/domain/foodGroup';
 import { AccompanimentChoice } from '../../../core/domain/accompaniment';
 import { BaseVersion, BaseVersionChoice } from '../../../core/domain/baseVersion';
+import { FrozenBatchLink } from '../../../core/domain/planning';
 import { NO_FOOD_VALUE, findMealChoice, foodSelectValue, foodsOfGroupSorted, mealChoiceSelection, parseFoodSelectValue, reachableQuantityPerPortion, resolveIngredientFood, setMealFoodChoice, setMealFoodQuantity } from '../../../core/logic/foodGroup/foodChoiceLogic';
 import { accompanimentsFor, findAccompanimentChoice, mealChoiceIngredients, resolveAccompaniment, setAccompanimentChoice } from '../../../core/logic/accompaniment/accompanimentLogic';
 import { ACCOMPANIMENT_NONE_VALUE, accompanimentOptionLabel, parseAccompanimentSelectValue } from '../../../core/logic/accompaniment/accompanimentFormLogic';
-import { selectBaseVersion, versionableBases } from '../../../core/logic/baseVersion/baseVersionLogic';
+import { selectBaseVersion, versionableBases, withoutFrozenBases } from '../../../core/logic/baseVersion/baseVersionLogic';
+import { FrozenBatchOption, frozenBatchOptions, isValidFrozenBatchLink, suggestedDishBatchQuantity } from '../../../core/logic/freezer/frozenBatchLogic';
 import { frozenChoiceLabels } from '../../../core/logic/freezer/frozenBaseLogic';
 import { formatQty } from '../../../core/logic/unit/unitFormatLogic';
 import { DecimalInput } from '../../../shared/components/ui/DecimalInput';
@@ -18,6 +20,7 @@ import { useProfileStore } from '../../../shared/store/useProfileStore';
 import { useAccompanimentStore } from '../../../shared/store/useAccompanimentStore';
 import { useFreezerCategories } from '../../../shared/hooks/useFreezerCategories';
 import { BaseVersionSection } from './BaseVersionSection';
+import { FrozenBatchSection } from './FrozenBatchSection';
 
 export interface FoodChoiceModalProps {
     recipeId: string;
@@ -25,7 +28,9 @@ export interface FoodChoiceModalProps {
     initialChoices: FoodChoice[];
     initialAccompanimentChoices: AccompanimentChoice[];
     initialBaseVersionChoices: BaseVersionChoice[];
-    onSave: (choices: FoodChoice[], accompanimentChoices: AccompanimentChoice[], baseVersionChoices: BaseVersionChoice[]) => Promise<boolean>;
+    initialFrozenBatch: FrozenBatchLink | null;
+    persons: number;
+    onSave: (choices: FoodChoice[], accompanimentChoices: AccompanimentChoice[], baseVersionChoices: BaseVersionChoice[], frozenBatch: FrozenBatchLink | null) => Promise<boolean>;
     onClose: () => void;
 }
 
@@ -37,7 +42,7 @@ const SOURCE_LABELS = {
 
 const SELECT_CLASS = 'flex-1 min-w-0 px-2 py-2 bg-surface border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:border-orange-400 focus:ring-1 focus:ring-orange-400 disabled:opacity-50';
 
-export const FoodChoiceModal = ({ recipeId, pendingKey, initialChoices, initialAccompanimentChoices, initialBaseVersionChoices, onSave, onClose }: FoodChoiceModalProps) => {
+export const FoodChoiceModal = ({ recipeId, pendingKey, initialChoices, initialAccompanimentChoices, initialBaseVersionChoices, initialFrozenBatch, persons, onSave, onClose }: FoodChoiceModalProps) => {
     const recipes = useRecipesSnapshot();
     const foods = useFoodsSnapshot();
     const groups = useFoodGroupsSnapshot();
@@ -47,6 +52,7 @@ export const FoodChoiceModal = ({ recipeId, pendingKey, initialChoices, initialA
     const [choices, setChoices] = useState<FoodChoice[]>(initialChoices);
     const [accompanimentChoices, setAccompanimentChoices] = useState<AccompanimentChoice[]>(initialAccompanimentChoices);
     const [baseVersionChoices, setBaseVersionChoices] = useState<BaseVersionChoice[]>(initialBaseVersionChoices);
+    const [frozenBatch, setFrozenBatch] = useState<FrozenBatchLink | null>(initialFrozenBatch);
     const freezerCategories = useFreezerCategories();
 
     const recipe = recipes[recipeId];
@@ -55,6 +61,8 @@ export const FoodChoiceModal = ({ recipeId, pendingKey, initialChoices, initialA
         [recipe, recipes, initialBaseVersionChoices],
     );
     const frozenLabels = useMemo(() => frozenChoiceLabels(initialBaseVersionChoices, freezerCategories), [initialBaseVersionChoices, freezerCategories]);
+    const batchOptions = useMemo(() => frozenBatchOptions(freezerCategories, recipeId, initialFrozenBatch), [freezerCategories, recipeId, initialFrozenBatch]);
+    const frozenBatchValid = isValidFrozenBatchLink(frozenBatch, batchOptions);
     const accompaniments = useMemo(() => accompanimentsFor(recipeId, allAccompaniments), [recipeId, allAccompaniments]);
     const ingredients = useMemo(
         () => (recipe ? mealChoiceIngredients(recipe, recipes, allAccompaniments, profiles, accompanimentChoices) : []),
@@ -62,8 +70,13 @@ export const FoodChoiceModal = ({ recipeId, pendingKey, initialChoices, initialA
     );
 
     const save = async () => {
-        if (await onSave(choices, accompanimentChoices, baseVersionChoices)) onClose();
+        if (!frozenBatchValid) return;
+        const versions = frozenBatch ? withoutFrozenBases(baseVersionChoices) : baseVersionChoices;
+        if (await onSave(choices, accompanimentChoices, versions, frozenBatch)) onClose();
     };
+
+    const selectBatch = (option: FrozenBatchOption | null) =>
+        setFrozenBatch(option ? { freezerItemId: option.item.id, quantity: suggestedDishBatchQuantity(recipe, persons, option) } : null);
 
     const changeBaseVersion = (baseCode: string, version: BaseVersion) =>
         setBaseVersionChoices((prev) => selectBaseVersion(prev, initialBaseVersionChoices, baseCode, version));
@@ -117,14 +130,24 @@ export const FoodChoiceModal = ({ recipeId, pendingKey, initialChoices, initialA
                         </section>
                     ))}
 
-                    <BaseVersionSection
+                    {batchOptions.length > 0 && (
+                        <FrozenBatchSection
+                            options={batchOptions}
+                            link={frozenBatch}
+                            disabled={pending}
+                            onSelect={selectBatch}
+                            onQuantityChange={(quantity) => setFrozenBatch((prev) => (prev ? { ...prev, quantity } : prev))}
+                        />
+                    )}
+
+                    {!frozenBatch && <BaseVersionSection
                         bases={versionBases}
                         choices={baseVersionChoices}
                         frozenLabels={frozenLabels}
                         foods={foods}
                         disabled={pending}
                         onChange={changeBaseVersion}
-                    />
+                    />}
 
                     {ingredients.map(({ entry, ownerName, profileIds }) => {
                         const { ingredient } = entry;
@@ -179,7 +202,7 @@ export const FoodChoiceModal = ({ recipeId, pendingKey, initialChoices, initialA
                 <div className="flex flex-col gap-2">
                     <button
                         onClick={save}
-                        disabled={pending}
+                        disabled={pending || !frozenBatchValid}
                         className="w-full py-2.5 rounded-xl bg-orange-500 text-white text-sm font-bold hover:bg-orange-600 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
                     >
                         {pending && <Loader2 className="w-4 h-4 animate-spin" />}

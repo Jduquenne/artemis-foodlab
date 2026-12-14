@@ -45,6 +45,7 @@ export interface SingleMealSlotProps {
     dessertCopyTargetState?: 'selectable' | 'selected';
     onSelectDessertAsTarget?: () => void;
     inFreezer?: boolean;
+    freezerRecipeIds?: ReadonlySet<string>;
     recipePersons?: Record<string, number>;
     onSetDessertPersons?: (id: string, n: number) => Promise<boolean>;
     foodChoices?: Record<string, FoodChoice[]>;
@@ -60,7 +61,7 @@ export const SingleMealSlot = ({
     isAddMode, onAddToSlot,
     hasDessert, dessertIds, onAddDessert, onRemoveDessert,
     onCopyDessert, copySourceDessertId, dessertCopyTargetState, onSelectDessertAsTarget,
-    inFreezer, recipePersons, onSetDessertPersons,
+    inFreezer, freezerRecipeIds, recipePersons, onSetDessertPersons,
     foodChoices, baseVersionChoices, onChooseFood,
 }: SingleMealSlotProps) => {
     const plannable = usePlannableSnapshot();
@@ -77,7 +78,7 @@ export const SingleMealSlot = ({
         ? foodChoiceStatus(groupIngredients, profiles, foodChoices?.[firstId] ?? [])
         : null;
     const mainBaseVersions = firstId ? baseVersionChoices?.[firstId] : undefined;
-    const hasMealChoices = useHasMealChoices(firstId, mainBaseVersions);
+    const hasMealChoices = useHasMealChoices(firstId, mainBaseVersions, Boolean(inFreezer));
     const showFreezer = Boolean(inFreezer) || hasFrozenChoice(mainBaseVersions);
     const chooseMainFood = hasMealChoices && firstId && onChooseFood ? () => onChooseFood(firstId) : undefined;
 
@@ -206,6 +207,7 @@ export const SingleMealSlot = ({
                         slotPersons={displayPersons}
                         onSetDessertPersons={onSetDessertPersons}
                         onChooseFood={onChooseFood}
+                        freezerRecipeIds={freezerRecipeIds}
                     />
                 </div>
             </div>

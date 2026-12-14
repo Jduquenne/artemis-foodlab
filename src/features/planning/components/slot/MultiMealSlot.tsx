@@ -81,7 +81,7 @@ export const MultiMealSlot = ({
     const singleHasRecipesPage = Boolean(firstRecipe?.assets?.mealPhoto || firstRecipe?.assets?.instructionsPhoto);
     const firstDetails = plannableRecipe(firstRecipe);
     const singleIsDish = isDish(firstDetails) || isBase(firstDetails);
-    const singleHasFoodChoice = useHasMealChoices(firstId) && isSingle;
+    const singleHasFoodChoice = useHasMealChoices(firstId, undefined, !!firstId && (batchRecipeIds?.has(firstId) ?? false)) && isSingle;
 
     const hasRecipes = slotHasRecipes({ recipeIds });
     const isFull = isSlotFull({ recipeIds });

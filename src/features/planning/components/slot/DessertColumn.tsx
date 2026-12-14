@@ -16,6 +16,7 @@ export interface DessertColumnProps {
     slotPersons?: number;
     onSetDessertPersons?: (id: string, n: number) => Promise<boolean>;
     onChooseFood?: (id: string) => void;
+    freezerRecipeIds?: ReadonlySet<string>;
 }
 
 export const DessertColumn = ({
@@ -32,6 +33,7 @@ export const DessertColumn = ({
     slotPersons,
     onSetDessertPersons,
     onChooseFood,
+    freezerRecipeIds,
 }: DessertColumnProps) => {
     const isTargetMode = dessertCopyTargetState === 'selectable' || dessertCopyTargetState === 'selected';
     const addButtonShown = dessertIds.length < MAX_DESSERTS_PER_SLOT && !isAddMode && !isTargetMode && !!onAddDessert;
@@ -59,6 +61,7 @@ export const DessertColumn = ({
                         isPersonsCustom={isPersonsCustom}
                         onSetPersons={onSetDessertPersons ? (n) => onSetDessertPersons(rid, n) : undefined}
                         onChooseFood={onChooseFood ? () => onChooseFood(rid) : undefined}
+                        inFreezer={freezerRecipeIds?.has(rid) ?? false}
                     />
                 );
             })}

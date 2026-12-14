@@ -30,7 +30,7 @@ export const RecipeCell = ({ slotId, recipeId, onNavigate, onRemove, onCopy, hid
     const recipeIsDish = isDish(plannableRecipe(recipe)) || isBase(plannableRecipe(recipe));
     const isCustom = persons !== undefined || (!recipeIsDish && grams !== undefined);
     const removePending = usePendingKey(`planning-recipe-remove:${slotId}:${recipeId}`);
-    const hasFoodChoice = useHasMealChoices(recipeId);
+    const hasFoodChoice = useHasMealChoices(recipeId, undefined, Boolean(inFreezer));
     const metaEditable = !!onEditMeta && (recipeIsDish || defaultGrams > 0 || persons !== undefined);
 
     const actions: ItemAction[] = [];

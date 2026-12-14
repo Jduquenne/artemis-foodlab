@@ -11,8 +11,8 @@ export function useHasAccompaniment(recipeId: string | undefined): boolean {
   return useMemo(() => (recipeId ? accompanimentsFor(recipeId, accompaniments).length > 0 : false), [recipeId, accompaniments]);
 }
 
-export function useHasMealChoices(recipeId: string | undefined, baseVersionChoices?: readonly BaseVersionChoice[]): boolean {
+export function useHasMealChoices(recipeId: string | undefined, baseVersionChoices?: readonly BaseVersionChoice[], inFreezer = false): boolean {
   const hasAccompaniment = useHasAccompaniment(recipeId);
   const hasIndustrialBase = useIndustrialBases(recipeId).length > 0;
-  return useGroupIngredients(recipeId).length > 0 || hasAccompaniment || hasIndustrialBase || hasFrozenChoice(baseVersionChoices);
+  return useGroupIngredients(recipeId).length > 0 || hasAccompaniment || hasIndustrialBase || hasFrozenChoice(baseVersionChoices) || inFreezer;
 }

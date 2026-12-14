@@ -19,7 +19,7 @@ import { useIsAdmin } from '../../shared/hooks/useIsAdmin';
 import { FoodChoice } from '../../core/domain/foodGroup';
 import { AccompanimentChoice } from '../../core/domain/accompaniment';
 import { BaseVersionChoice } from '../../core/domain/baseVersion';
-import { withRecordList } from '../../core/utils/collectionUtils';
+import { omitKey, withRecordList } from '../../core/utils/collectionUtils';
 import { ShoppingSelectionBar } from './components/bars/ShoppingSelectionBar';
 import { PlanningHeader } from './components/PlanningHeader';
 import { PlanningSlot } from './components/slot/PlanningSlot';
@@ -34,7 +34,7 @@ import { useNotificationStore } from '../../shared/store/useNotificationStore';
 import { BulkPlanningResult, PlanningItemEntry } from '../../core/domain/planning';
 import { menuWriteMessage } from '../../core/logic/menuGenerator/menuWriteLogic';
 import { useSearchParams } from 'react-router-dom';
-import { SlotType, MealSlot } from '../../core/domain/planning';
+import { FrozenBatchLink, SlotType, MealSlot } from '../../core/domain/planning';
 import { isDessert, canAddDessert } from '../../core/domain/recipePredicates';
 import { MEAL_SLOTS, DAYS } from '../../core/domain/planningConfig';
 import { cyclicItem } from '../../core/utils/collectionUtils';
@@ -149,6 +149,7 @@ export const PlanningModule = () => {
         [year, weekNumber]
     );
     const planningData = useMemo(() => liveData ?? [], [liveData]);
+    const foodChoiceSlot = foodChoiceTarget ? planningData.find(p => p.day === foodChoiceTarget.day && p.slot === foodChoiceTarget.slot) : undefined;
 
     const shopping = useShoppingDaysSelection(year, weekNumber);
     const isSelectionMode = shopping.isSelectionMode;
@@ -363,6 +364,7 @@ export const PlanningModule = () => {
         choices: FoodChoice[],
         accompanimentChoices: AccompanimentChoice[],
         baseVersionChoices: BaseVersionChoice[],
+        frozenBatch: FrozenBatchLink | null,
     ): Promise<boolean> => {
         const existing = planningData.find(p => p.day === day && p.slot === slot);
         if (!existing) return false;
@@ -373,6 +375,7 @@ export const PlanningModule = () => {
                 foodChoices: withRecordList(existing.foodChoices, recipeId, choices),
                 accompanimentChoices: withRecordList(existing.accompanimentChoices, recipeId, accompanimentChoices),
                 baseVersionChoices: withRecordList(existing.baseVersionChoices, recipeId, baseVersionChoices),
+                frozenBatches: frozenBatch ? { ...existing.frozenBatches, [recipeId]: frozenBatch } : omitKey(existing.frozenBatches ?? {}, recipeId),
             });
             return true;
         }).catch(() => false);
@@ -658,7 +661,9 @@ export const PlanningModule = () => {
                         initialChoices={planningData.find(p => p.day === foodChoiceTarget.day && p.slot === foodChoiceTarget.slot)?.foodChoices?.[foodChoiceTarget.recipeId] ?? []}
                         initialAccompanimentChoices={planningData.find(p => p.day === foodChoiceTarget.day && p.slot === foodChoiceTarget.slot)?.accompanimentChoices?.[foodChoiceTarget.recipeId] ?? []}
                         initialBaseVersionChoices={planningData.find(p => p.day === foodChoiceTarget.day && p.slot === foodChoiceTarget.slot)?.baseVersionChoices?.[foodChoiceTarget.recipeId] ?? []}
-                        onSave={(choices, accompanimentChoices, baseVersionChoices) => handleSaveFoodChoices(foodChoiceTarget.day, foodChoiceTarget.slot, foodChoiceTarget.recipeId, choices, accompanimentChoices, baseVersionChoices)}
+                        initialFrozenBatch={foodChoiceSlot?.frozenBatches?.[foodChoiceTarget.recipeId] ?? null}
+                        persons={foodChoiceSlot?.recipePersons?.[foodChoiceTarget.recipeId] ?? foodChoiceSlot?.persons ?? 1}
+                        onSave={(choices, accompanimentChoices, baseVersionChoices, frozenBatch) => handleSaveFoodChoices(foodChoiceTarget.day, foodChoiceTarget.slot, foodChoiceTarget.recipeId, choices, accompanimentChoices, baseVersionChoices, frozenBatch)}
                         onClose={() => setFoodChoiceTarget(null)}
                     />
                 )}

@@ -17,7 +17,7 @@ import {
     filterGroupedIngredients,
 } from '../../core/logic/shopping/shoppingGrouping';
 import { buildRecipeCards } from '../../core/logic/shopping/shoppingRecipeCards';
-import { getShoppingListForDays, getBasesForDays } from '../../core/services/shoppingListService';
+import { getShoppingListForDays, getBasesForDays, getFrozenTakeoutsForDays } from '../../core/services/shoppingListService';
 import { getRecords as getHouseholdRecords } from '../../core/services/householdService';
 import { syncWeekFromApi } from '../../core/services/planningService';
 import { ApiExtraBody } from '../../core/services/shoppingPeriodService';
@@ -32,6 +32,8 @@ import { useCustomShoppingCategoryStore } from '../../shared/store/useCustomShop
 import { CategoryOrderModal } from './components/order/CategoryOrderModal';
 import { ColBreakpoint, useColCount } from '../../shared/hooks/useColCount';
 import { useFreezerStock } from '../../shared/hooks/useFreezerStock';
+import { useFreezerCategories } from '../../shared/hooks/useFreezerCategories';
+import { FrozenTakeoutCard } from './components/FrozenTakeoutCard';
 import { freezerLabelsByItem, itemFreezerBags } from '../../core/logic/shopping/shoppingFreezerLogic';
 import { useShoppingPeriodChecks } from '../../shared/hooks/useShoppingPeriodChecks';
 import { ShoppingAislesView } from './components/ingredients/ShoppingAislesView';
@@ -154,6 +156,13 @@ export const ShoppingModule = () => {
         [shoppingDays, recipes, baseGrams, foods, profiles, accompaniments, personDefaults]
     );
     const bases = useMemo(() => basesRaw ?? [], [basesRaw]);
+
+    const freezerCategories = useFreezerCategories();
+    const frozenTakeoutsRaw = useLiveQuery(
+        () => getFrozenTakeoutsForDays(shoppingDays, recipes, freezerCategories),
+        [shoppingDays, recipes, freezerCategories]
+    );
+    const frozenTakeouts = frozenTakeoutsRaw ?? [];
 
     const householdRecords = useLiveQuery(() => getHouseholdRecords(), []);
     const householdItems = useMemo(() => {
@@ -351,6 +360,9 @@ export const ShoppingModule = () => {
                     className="flex-1 min-h-0 overflow-y-auto pr-1"
                     onScroll={markScrolling}
                 >
+                    {!showHousehold && layout === 'aisles' && hasList && frozenTakeouts.length > 0 && (
+                        <FrozenTakeoutCard takeouts={frozenTakeouts} />
+                    )}
                     {showHousehold ? (
                         <HouseholdPanel colCount={colCount} />
                     ) : shoppingDays.length === 0 ? (

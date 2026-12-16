@@ -16,6 +16,12 @@ Entries before 2026-10-07 were migrated from the former agent memory and `CLAUDE
 
 ---
 
+## 2026-12-16 — Shopping list shows what to take from the freezer (v6.191.0)
+- Owner diagnosis of the « Velouté de courge » report: the meal was « Pris au congélateur », its ingredients left the list with no hint. Plan validated (« oui »): (1) aisles layout box, (2) line in the « Par repas » card.
+- Done (step 1): `frozenTakeouts` (dish batches and frozen bases of the period, per batch, summed), `getFrozenTakeoutsForDays`, `FrozenTakeoutCard` above the aisles list. Verified: tsc + lint + a throwaway esbuild run (soup batch on 2 meals → « 4 portions · Mardi · Dîner, Jeudi · Dîner »; frozen base → « 300 g · Mercredi · Déjeuner (Lasagnes) »); no browser check (to test: a meal « Pris au congélateur » in the period → box at the top of « Tout » and « À acheter », dark mode, phone width).
+- Known limit: when nothing else is to buy, the empty state « Aucun repas planifié sur cette période » still shows under the box.
+- Still open: step 2 (« Par repas » card line, card kept when nothing else to buy).
+
 ## 2026-12-16 — Shopping « Par repas » groups named by code (v6.190.2)
 - User report (owner screenshot): in the « Par repas » layout, groups titled « base-050 », « char-059 », « pc-066 ». Cause: `buildRecipeCards` named a group from `aggregateBases` only, which does not list accompaniment recipes that are not bases, nor the bases inside an accompaniment recipe; fallback was the code.
 - Done: fallback to the catalogue recipe name (`recipes[fromBaseId].name`), code only as a last resort. Verified: tsc + lint; no browser check (to test: a dish with a recipe accompaniment, e.g. jambon-beurre, in « Par repas » → group titled with the recipe name).

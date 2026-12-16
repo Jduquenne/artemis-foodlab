@@ -16,6 +16,12 @@ Entries before 2026-10-07 were migrated from the former agent memory and `CLAUDE
 
 ---
 
+## 2026-12-16 — Pause test (where to resume)
+- Session: user report « Velouté de courge » / codes in « Par repas » solved (v6.190.2 group names; v6.191.0 and v6.192.0 freezer takeouts in the aisles box and the meal cards), freezer search (v6.193.0). All committed by the owner.
+- User paths to test first: « Par repas » with a recipe accompaniment (group titled by name); a meal « Pris au congélateur » → cyan box in aisles + cyan line in its meal card, with and without accompaniments; a dish with a frozen base; freezer search (open/close, Escape, open a category from a result and come back, phone width, dark mode).
+- Owner decision pending: keep or drop the front-side local API check (`docs/api.md`) once the API OpenAPI spec (`docs/openapi.json` in the API repo) exists.
+- Resume with: user feedback on the freezer takeouts; still open: « Accompagnement » subtitle on accompaniment groups, `addIngredientToMap` second-source drop.
+
 ## 2026-12-16 — Freezer search (v6.193.0)
 - Owner request: a discreet search bar in the freezer to find the categories holding a food or a batch. Plan validated (« ok »): whole category content when opened, bag preparations not searched.
 - Done: magnifier in the freezer header opening a compact field, `filterFreezerCategories` (accent-insensitive), matched chips first with an orange ring, « N catégories sur M », empty state, add form hidden while searching (`docs/spec-freezer.md` § Search). Verified: tsc + lint + a throwaway esbuild run (« VELOUTE » → the category of « Velouté de courge »; padded « pois » → « Petits pois »; no match → empty; matched chip first); no browser check (to test: open/close, Escape, open a category from a result and come back (query kept), phone width, dark mode, rename still working).

@@ -20,7 +20,7 @@ export interface ShoppingMealsViewProps {
 
 export const ShoppingMealsView = ({ cards, colCount, ...cardProps }: ShoppingMealsViewProps) => {
     const columns = useMemo(
-        () => distributeToColumns(cards, c => c.directIngredients.length + sumBy(c.baseGroups, b => b.ingredients.length), colCount),
+        () => distributeToColumns(cards, c => c.directIngredients.length + c.frozen.length + sumBy(c.baseGroups, b => b.ingredients.length), colCount),
         [cards, colCount]
     );
 
@@ -39,6 +39,7 @@ export const ShoppingMealsView = ({ cards, colCount, ...cardProps }: ShoppingMea
                                 recipeName={card.recipeName}
                                 directIngredients={card.directIngredients}
                                 baseGroups={card.baseGroups}
+                                frozen={card.frozen}
                                 batch={card.batch}
                                 {...cardProps}
                             />

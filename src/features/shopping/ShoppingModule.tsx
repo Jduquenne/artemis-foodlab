@@ -162,7 +162,7 @@ export const ShoppingModule = () => {
         () => getFrozenTakeoutsForDays(shoppingDays, recipes, freezerCategories),
         [shoppingDays, recipes, freezerCategories]
     );
-    const frozenTakeouts = frozenTakeoutsRaw ?? [];
+    const frozenTakeouts = useMemo(() => frozenTakeoutsRaw ?? [], [frozenTakeoutsRaw]);
 
     const householdRecords = useLiveQuery(() => getHouseholdRecords(), []);
     const householdItems = useMemo(() => {
@@ -172,8 +172,8 @@ export const ShoppingModule = () => {
     }, [householdRecords, allHouseholdItems]);
 
     const recipeCards = useMemo<RecipeCard[]>(
-        () => ingredients ? buildRecipeCards(ingredients, bases, recipes) : [],
-        [ingredients, bases, recipes]
+        () => ingredients ? buildRecipeCards(ingredients, bases, recipes, frozenTakeouts) : [],
+        [ingredients, bases, recipes, frozenTakeouts]
     );
 
     const {
@@ -398,7 +398,7 @@ export const ShoppingModule = () => {
                             onOpenDetail={setDetailKey}
                         />
                     ) : (displayIngredients?.length ?? 0) === 0 && shownHouseholdItems.length === 0 ? (
-                        <ShoppingEmptyState title="Aucun repas planifié sur cette période" hint="Planifie des repas ou ajoute un article" />
+                        frozenTakeouts.length > 0 ? null : <ShoppingEmptyState title="Aucun repas planifié sur cette période" hint="Planifie des repas ou ajoute un article" />
                     ) : effectivePlaceFilter !== 'all' && (placeIngredients?.length ?? 0) === 0 && shownHouseholdItems.length === 0 ? (
                         <ShoppingEmptyState
                             title={effectivePlaceFilter === 'place' ? `Rien n'est marqué à acheter à ${placeName}` : 'Rien à acheter ailleurs'}

@@ -1,9 +1,9 @@
 import { FreezerCategory } from "../domain/freezer";
 import { ShoppingDay } from "../domain/planning";
 import { RecipeDetails } from "../domain/recipe";
-import { BaseEntry, ConsolidatedIngredient, ShoppingCatalogue } from "../domain/shopping";
+import { BaseEntry, ConsolidatedIngredient, FrozenTakeout, ShoppingCatalogue } from "../domain/shopping";
 import { aggregateBases, aggregateSlots, groupDaysByWeek } from "../logic/shopping/shoppingAggregation";
-import { FrozenTakeout, frozenTakeouts } from "../logic/shopping/shoppingFrozenTakeoutLogic";
+import { frozenTakeouts } from "../logic/shopping/shoppingFrozenTakeoutLogic";
 import { wholeBatchPlans } from "../logic/shopping/shoppingScaleLogic";
 import { getWeekSlots } from "./planningService";
 

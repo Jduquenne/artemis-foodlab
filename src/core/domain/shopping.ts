@@ -1,6 +1,7 @@
 import { PersonDefault } from "./personDefaults";
 import { Accompaniment } from "./accompaniment";
 import { Food, IngredientCategory } from "./ingredient";
+import { SlotType } from "./planning";
 import { Profile } from "./profile";
 import { RecipeDetails } from "./recipe";
 
@@ -99,11 +100,37 @@ export interface RecipeBaseGroup {
   ingredients: RecipeCardIngredient[];
 }
 
+export interface FrozenTakeoutMeal {
+  recipeId: string;
+  recipeName: string;
+  isoDate: string;
+  day: string;
+  slot: SlotType;
+  amount: string | null;
+}
+
+export interface FrozenTakeout {
+  key: string;
+  name: string;
+  amount: string | null;
+  meals: FrozenTakeoutMeal[];
+}
+
+export interface RecipeCardFrozenLine {
+  key: string;
+  name: string;
+  amount: string | null;
+  isoDate: string;
+  day: string;
+  slot: SlotType;
+}
+
 export interface RecipeCard {
   recipeId: string;
   recipeName: string;
   directIngredients: RecipeCardIngredient[];
   baseGroups: RecipeBaseGroup[];
+  frozen: RecipeCardFrozenLine[];
   batch: WholeBatchPlan | null;
 }
 

@@ -1,9 +1,9 @@
-import { MapPin, UtensilsCrossed } from 'lucide-react';
+import { MapPin, Snowflake, UtensilsCrossed } from 'lucide-react';
 import { recipeCardMealLabel } from '../../../../core/logic/shopping/shoppingRecipeCards';
 import { SLOT_LABELS } from '../../../../core/domain/slotLabels';
 import { AsyncImage } from '../../../../shared/components/ui/AsyncImage';
 import { usePlannableSnapshot } from '../../../../shared/hooks/useCatalogueSnapshot';
-import { IngredientSource, RecipeCardIngredient, RecipeBaseGroup, WholeBatchPlan } from '../../../../core/domain/shopping';
+import { IngredientSource, RecipeCardFrozenLine, RecipeCardIngredient, RecipeBaseGroup, WholeBatchPlan } from '../../../../core/domain/shopping';
 import { wholeBatchLabel } from '../../../../core/logic/shopping/shoppingScaleLogic';
 import { allKeysAtPlace } from '../../../../core/logic/shopping/shoppingPlaceLogic';
 import { buildSourceCheckKey, checkableCardIngredients, isIngChecked } from '../../../../core/logic/shopping/shoppingChecks';
@@ -17,6 +17,7 @@ export interface RecipeShoppingCardProps {
     recipeName: string;
     directIngredients: RecipeCardIngredient[];
     baseGroups: RecipeBaseGroup[];
+    frozen: RecipeCardFrozenLine[];
     batch: WholeBatchPlan | null;
     sourceChecked: Set<string>;
     checkableKeys: ReadonlySet<string>;
@@ -33,6 +34,7 @@ export const RecipeShoppingCard = ({
     recipeName,
     directIngredients,
     baseGroups,
+    frozen,
     batch,
     sourceChecked,
     checkableKeys,
@@ -44,7 +46,7 @@ export const RecipeShoppingCard = ({
     onOpenDetail,
 }: RecipeShoppingCardProps) => {
     const plannable = usePlannableSnapshot();
-    const mealLabel = recipeCardMealLabel({ directIngredients, baseGroups }, SLOT_LABELS);
+    const mealLabel = recipeCardMealLabel({ directIngredients, baseGroups, frozen }, SLOT_LABELS);
     const allIngs = [...directIngredients, ...baseGroups.flatMap(b => b.ingredients)];
     const checkable = checkableCardIngredients(allIngs, checkableKeys);
     const totalCount = checkable.length;
@@ -80,7 +82,7 @@ export const RecipeShoppingCard = ({
                         {batch && <span className="text-[11px] font-semibold text-orange-700 dark:text-orange-400 truncate">{wholeBatchLabel(batch)}</span>}
                     </span>
                 </div>
-                <button
+                {allIngs.length > 0 && <button
                     type="button"
                     aria-pressed={allCardChecked}
                     onClick={handleToggleAll}
@@ -91,7 +93,7 @@ export const RecipeShoppingCard = ({
                 >
                     <CheckToggleIcon checked={allCardChecked} pending={pending} className="w-5 h-5" checkedClassName="text-orange-500" />
                     <span className="text-[10px] font-bold tabular-nums">{checkedCount}/{totalCount}</span>
-                </button>
+                </button>}
                 {placeName && allIngs.length > 0 && (
                     <button
                         type="button"
@@ -106,6 +108,18 @@ export const RecipeShoppingCard = ({
                     </button>
                 )}
             </div>
+            {frozen.map(line => (
+                <div key={line.key} className="flex items-center gap-3 px-3 py-2 min-h-13 border-t border-slate-200 first:border-t-0 bg-cyan-50 dark:bg-cyan-900/20 lg:min-h-10">
+                    <Snowflake className="w-5 h-5 shrink-0 text-cyan-600" />
+                    <span className="flex-1 min-w-0 flex flex-col">
+                        <span className="text-[15px] font-semibold text-slate-900 truncate lg:text-sm">{line.name}</span>
+                        <span className="text-xs font-semibold text-cyan-600 truncate">
+                            À prendre au congélateur · {line.day} · {SLOT_LABELS[line.slot]}
+                        </span>
+                    </span>
+                    {line.amount && <span className="shrink-0 text-[15px] font-bold text-slate-900 tabular-nums lg:text-sm">{line.amount}</span>}
+                </div>
+            ))}
             {!allCardChecked && (
                 <>
                     {directIngredients.map(ing => (

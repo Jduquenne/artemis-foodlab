@@ -1,5 +1,6 @@
 import { Snowflake } from 'lucide-react';
-import { FrozenTakeout, frozenTakeoutMealsLabel } from '../../../core/logic/shopping/shoppingFrozenTakeoutLogic';
+import { FrozenTakeout } from '../../../core/domain/shopping';
+import { frozenTakeoutMealsLabel } from '../../../core/logic/shopping/shoppingFrozenTakeoutLogic';
 
 export interface FrozenTakeoutCardProps {
     takeouts: FrozenTakeout[];

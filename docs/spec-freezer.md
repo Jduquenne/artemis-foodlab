@@ -15,6 +15,12 @@ Freezer categories containing items: foods (with bags) and batch-cooking dishes 
 - Coloured snowflake badge + name + subline `N articles · N portions · N g` (sums over portion batches and over grams batches, each part only when > 0), via `summarizeFreezerCategory(category)` → `{ total, foodCount, batchCount, portions, grams }`.
 - Typed chips: batch items in orange with `·N` (portions) or `·N g` (`shortBatchQuantity`), foods neutral, `+N` overflow. Hover `-translate-y-0.5 hover:shadow-md`. Empty state « Touche pour ajouter des articles ».
 
+## Search (v6.193.0, owner 2026-12-16)
+
+- Discreet: a magnifier button at the right of the freezer header (`FreezerSearchField`, `components/category/`, shown when there is at least one category) opens a compact field with autofocus (« Aliment, plat… »); ✕ or Escape clears and closes it. Query state lives in `FreezerModule`, so it is kept when a category is opened and closed.
+- `filterFreezerCategories(categories, query)` (`core/logic/freezer/freezerSearchLogic.ts`): accent- and case-insensitive (`foldText`) match on the item name (food name, batch recipe name; bag preparations not searched, owner's choice); keeps the categories holding a match, with the matched item ids. Empty query = every category, no match set.
+- While searching: only matching categories, their chips list the matched items first (`previewFreezerItems`) with an orange ring, subtitle « N catégories sur M », « Rien de tel au congélateur » when nothing matches, « Ajouter une catégorie » hidden. An opened category shows its whole content (owner's choice).
+
 ## Inside a category — `FreezerCategoryDetail`
 
 - Header snowflake in the category colour; empty state with `Snowflake` icon.

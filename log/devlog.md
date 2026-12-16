@@ -16,6 +16,10 @@ Entries before 2026-10-07 were migrated from the former agent memory and `CLAUDE
 
 ---
 
+## 2026-12-16 — Freezer search (v6.193.0)
+- Owner request: a discreet search bar in the freezer to find the categories holding a food or a batch. Plan validated (« ok »): whole category content when opened, bag preparations not searched.
+- Done: magnifier in the freezer header opening a compact field, `filterFreezerCategories` (accent-insensitive), matched chips first with an orange ring, « N catégories sur M », empty state, add form hidden while searching (`docs/spec-freezer.md` § Search). Verified: tsc + lint + a throwaway esbuild run (« VELOUTE » → the category of « Velouté de courge »; padded « pois » → « Petits pois »; no match → empty; matched chip first); no browser check (to test: open/close, Escape, open a category from a result and come back (query kept), phone width, dark mode, rename still working).
+
 ## 2026-12-16 — Shopping list shows what to take from the freezer (v6.191.0)
 - Owner diagnosis of the « Velouté de courge » report: the meal was « Pris au congélateur », its ingredients left the list with no hint. Plan validated (« oui »): (1) aisles layout box, (2) line in the « Par repas » card.
 - Done (step 1): `frozenTakeouts` (dish batches and frozen bases of the period, per batch, summed), `getFrozenTakeoutsForDays`, `FrozenTakeoutCard` above the aisles list. Verified: tsc + lint + a throwaway esbuild run (soup batch on 2 meals → « 4 portions · Mardi · Dîner, Jeudi · Dîner »; frozen base → « 300 g · Mercredi · Déjeuner (Lasagnes) »); no browser check (to test: a meal « Pris au congélateur » in the period → box at the top of « Tout » and « À acheter », dark mode, phone width).

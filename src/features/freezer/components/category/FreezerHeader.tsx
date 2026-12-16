@@ -1,3 +1,4 @@
+import { ReactNode } from "react";
 import { Pencil } from "lucide-react";
 import { useAuthStore } from "../../../../shared/store/useAuthStore";
 import { updateMe } from "../../../../core/services/authService";
@@ -6,10 +7,11 @@ import { useInlineRename } from "../../../../shared/hooks/useInlineRename";
 import { PageHeading } from "../../../../shared/components/layout/PageHeading";
 
 export interface FreezerHeaderProps {
-  categoryCount: number;
+  subtitle: string;
+  search: ReactNode;
 }
 
-export const FreezerHeader = ({ categoryCount }: FreezerHeaderProps) => {
+export const FreezerHeader = ({ subtitle, search }: FreezerHeaderProps) => {
   const user = useAuthStore((s) => s.user);
   const setUser = useAuthStore((s) => s.setUser);
   const freezerName = user?.freezerName ?? "Mon Congélateur";
@@ -39,10 +41,11 @@ export const FreezerHeader = ({ categoryCount }: FreezerHeaderProps) => {
                 <Pencil className="w-3.5 h-3.5" />
               </button>
             }
-            subtitle={`${categoryCount} ${categoryCount === 1 ? "catégorie" : "catégories"}`}
+            subtitle={subtitle}
           />
         </div>
       )}
+      {!rename.editing && search}
     </div>
   );
 };

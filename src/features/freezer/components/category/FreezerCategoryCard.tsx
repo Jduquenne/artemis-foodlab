@@ -3,7 +3,7 @@ import { MoreVertical, Pencil, Trash2, Snowflake, Palette } from "lucide-react";
 import { FreezerCategory } from "../../../../core/domain/freezer";
 import { updateCategoryName, updateCategoryColor, deleteCategory } from "../../../../core/services/freezerService";
 import { getFreezerCategoryAccent } from "../../freezerAccents";
-import { sortFreezerItemsAlphabetically } from "../../../../core/logic/freezer/freezerItemsLogic";
+import { previewFreezerItems } from "../../../../core/logic/freezer/freezerItemsLogic";
 import { formatFreezerCategoryCount, summarizeFreezerCategory } from "../../../../core/logic/freezer/freezerStockLogic";
 import { InlineNameEditor } from "../InlineNameEditor";
 import { FreezerColorPicker } from "./FreezerColorPicker";
@@ -15,10 +15,11 @@ import { shortBatchQuantity } from "../../../../core/logic/freezer/batchQuantity
 
 export interface FreezerCategoryCardProps {
   category: FreezerCategory;
+  matchedItemIds: ReadonlySet<string>;
   onClick: () => void;
 }
 
-export const FreezerCategoryCard = ({ category, onClick }: FreezerCategoryCardProps) => {
+export const FreezerCategoryCard = ({ category, matchedItemIds, onClick }: FreezerCategoryCardProps) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [picking, setPicking] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -74,7 +75,7 @@ export const FreezerCategoryCard = ({ category, onClick }: FreezerCategoryCardPr
 
   const accent = getFreezerCategoryAccent(category);
   const summary = summarizeFreezerCategory(category);
-  const previewItems = sortFreezerItemsAlphabetically(category.items).slice(0, 7);
+  const previewItems = previewFreezerItems(category.items, matchedItemIds, 7);
   const extra = summary.total - previewItems.length;
 
   const countLine = formatFreezerCategoryCount(summary);
@@ -160,7 +161,7 @@ export const FreezerCategoryCard = ({ category, onClick }: FreezerCategoryCardPr
                 return (
                   <span
                     key={item.id}
-                    className={`text-xs px-2 py-0.5 rounded-full truncate max-w-[8.5rem] ${
+                    className={`text-xs px-2 py-0.5 rounded-full truncate max-w-[8.5rem] ${matchedItemIds.has(item.id) ? "ring-2 ring-orange-400 font-semibold" : ""} ${
                       isBatch
                         ? "bg-orange-50 text-orange-600 dark:bg-orange-900/20 dark:text-orange-300"
                         : "bg-muted text-slate-600"

@@ -1,7 +1,7 @@
 import { FreezerItem } from "../../domain/freezer";
 import { compareText } from "../../utils/sortUtils";
 
-function getFreezerItemName(item: FreezerItem): string {
+export function getFreezerItemName(item: FreezerItem): string {
   return item.type === 'batch' ? item.recipeName : item.name;
 }
 
@@ -19,4 +19,9 @@ export function distributeFreezerItemsToColumns(items: FreezerItem[], colCount: 
 export function isFreezerFoodNameTaken(existingNames: string[], name: string): boolean {
   const normalized = name.trim().toLowerCase();
   return existingNames.some((n) => n.trim().toLowerCase() === normalized);
+}
+
+export function previewFreezerItems(items: FreezerItem[], matchedIds: ReadonlySet<string>, limit: number): FreezerItem[] {
+  const sorted = sortFreezerItemsAlphabetically(items);
+  return [...sorted.filter((item) => matchedIds.has(item.id)), ...sorted.filter((item) => !matchedIds.has(item.id))].slice(0, limit);
 }

@@ -1,8 +1,10 @@
+import { FreezerCategory } from "../../domain/freezer";
 import { Food } from "../../domain/ingredient";
 import { RecipeDetails } from "../../domain/recipe";
 import { isBatchCookable } from "../../domain/recipePredicates";
 import { compareByName } from "../../utils/sortUtils";
-import { includesText, normalizeQuery, rankByQuery } from "../../utils/textUtils";
+import { foldText, includesText, normalizeQuery, rankByQuery } from "../../utils/textUtils";
+import { getFreezerItemName } from "./freezerItemsLogic";
 
 export interface BatchRecipeResult {
   id: string;
@@ -29,4 +31,20 @@ export function searchFreezerFoods(foods: Record<string, Food>, query: string): 
   const q = normalizeQuery(query);
   if (!q) return [];
   return rankByQuery(Object.values(foods).sort(compareByName), q, (food) => food.name).slice(0, 8);
+}
+
+export interface FreezerCategoryMatch {
+  category: FreezerCategory;
+  matchedItemIds: ReadonlySet<string>;
+}
+
+const NO_MATCH: ReadonlySet<string> = new Set();
+
+export function filterFreezerCategories(categories: readonly FreezerCategory[], query: string): FreezerCategoryMatch[] {
+  const folded = foldText(query);
+  if (!folded) return categories.map((category) => ({ category, matchedItemIds: NO_MATCH }));
+  return categories.flatMap((category) => {
+    const matched = category.items.filter((item) => foldText(getFreezerItemName(item)).includes(folded));
+    return matched.length > 0 ? [{ category, matchedItemIds: new Set(matched.map((item) => item.id)) }] : [];
+  });
 }

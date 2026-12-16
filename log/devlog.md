@@ -16,6 +16,14 @@ Entries before 2026-10-07 were migrated from the former agent memory and `CLAUDE
 
 ---
 
+## 2026-12-16 — Shopping « Par repas » groups named by code (v6.190.2)
+- User report (owner screenshot): in the « Par repas » layout, groups titled « base-050 », « char-059 », « pc-066 ». Cause: `buildRecipeCards` named a group from `aggregateBases` only, which does not list accompaniment recipes that are not bases, nor the bases inside an accompaniment recipe; fallback was the code.
+- Done: fallback to the catalogue recipe name (`recipes[fromBaseId].name`), code only as a last resort. Verified: tsc + lint; no browser check (to test: a dish with a recipe accompaniment, e.g. jambon-beurre, in « Par repas » → group titled with the recipe name).
+- Same report, « Velouté de courge bleue de Hongrie » shows only « bases » for one user (works for the owner): main hypothesis = her meal is linked to a freezer batch (« Pris au congélateur », only accompaniments bought, by design), and the accompaniments look like bases. Not confirmed yet (owner to check the snowflake on her planning and whether API D-089 is in prod).
+- Still open: subtitle « Base · … » also shown on accompaniment groups (proposed « Accompagnement »); a « Pris au congélateur — rien à acheter » line on the card of a meal taken from a freezer batch; `addIngredientToMap` drops the second source when the same ingredient is both direct and in a base of the same recipe on the same meal (card shows it only under the base with the base quantity; aisle total right).
+
+---
+
 ## 2026-12-14 — Pause test (where to resume)
 - Session: user feedback issues #110 to #117 created; delivered #110, #111, #112, #114, #115, #100, #113 (A1 to B3 + whole batch quantities), #116 through #79 turned on (v6.174.2 → v6.190.0). All committed by the owner.
 - Owner plans to push to prod for user feedback. **Blocking**: API D-088 (`wholeBatchOnly`) and D-089 (`frozenBatch`) are dev only; the front sends `wholeBatchOnly` on every recipe save and `frozenBatch` from « Choix du repas » and « Ajouter au menu » on a dish batch: push the API first (pending API commits and migration `20261126190000` check, `docs/roadmap.md` § Open items).

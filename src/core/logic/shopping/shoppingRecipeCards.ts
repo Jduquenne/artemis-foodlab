@@ -57,7 +57,7 @@ export function buildRecipeCards(
       }
       let baseGroup = recipe.baseGroups.get(source.fromBaseId);
       if (!baseGroup) {
-        const baseName = bases.find((b) => b.baseId === source.fromBaseId)?.name ?? source.fromBaseId;
+        const baseName = bases.find((b) => b.baseId === source.fromBaseId)?.name ?? recipes[source.fromBaseId]?.name ?? source.fromBaseId;
         baseGroup = { baseId: source.fromBaseId, baseName, ings: new Map() };
         recipe.baseGroups.set(source.fromBaseId, baseGroup);
       }
